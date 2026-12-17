@@ -1,3 +1,4 @@
+import { SharedAlbum } from './SharedAlbum.tsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   api,
@@ -425,6 +426,7 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
     <main className="pv-page">
       <DeskMasthead heading="The Pensieve" title="The Pensieve" sub={librarySubtitle(library)} />
       <div className="pv-pad">
+        <SharedAlbum />
         <form
           className="pv-find"
           role="search"

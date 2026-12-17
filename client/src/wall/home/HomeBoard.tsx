@@ -6,12 +6,13 @@ import { TodayCard } from './TodayCard.tsx';
 import { MusicCard } from './MusicCard.tsx';
 import { TasksCard } from './TasksCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
-import { VerseCard } from './VerseCard.tsx';
+import { FamilyRecap } from '../../FamilyRecap.tsx';
 import { Dock } from './Dock.tsx';
 import { wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { NoteSlip } from '../note/NoteSlip.tsx';
 import { DinnerLine } from '../dinner/DinnerLine.tsx';
 import { houseDay } from './header.ts';
+import { planDay } from '../../../../shared/bible-recap.ts';
 import '../wall-places.css';
 
 /**
@@ -72,7 +73,7 @@ export function HomeBoard({
       <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
-      <VerseCard verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} />
+      <FamilyRecap wall key={day} day={planDay(day)} reading={panel?.reading} history={panel?.recapHistory} />
       <Dock onDoor={onDoor} pat={pat} />
     </div>
     </WallPlacesShown.Provider>

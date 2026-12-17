@@ -143,6 +143,9 @@ export async function playMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const affected = groupRooms(client, players, selected, user);
   if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('This group contains another speaker. Separate it in the house first.');
   if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("Can't reach a selected room. Check it's plugged in, or choose another room. Ask a parent if it still needs setting up.");
+  if (selected.length > 1 && affected.some(id => players.get(id) === id)) {
+    throw badRequest('Choose one player, or set up a group in Music Assistant.');
+  }
   const locks = busy.get(client) ?? new Set<string>(); busy.set(client, locks);
   if (affected.some(id => locks.has(id))) throw new HttpError(409, 'A command in these rooms is still being checked.');
   affected.forEach(id => locks.add(id));
@@ -278,6 +281,9 @@ export async function groupMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const affected = groupRooms(client, players, selected as string[], user);
   if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('This group contains another speaker. Separate it in the house first.');
   if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("Can't reach a selected room. Check it's plugged in, or choose another room. Ask a parent if it still needs setting up.");
+  if (affected.some(id => players.get(id) === id)) {
+    throw badRequest('Manage this group in Music Assistant.');
+  }
   const locks = busy.get(client) ?? new Set<string>(); busy.set(client, locks);
   if (affected.some(id => locks.has(id))) throw new HttpError(409, 'A command in these rooms is still being checked.');
   affected.forEach(id => locks.add(id));

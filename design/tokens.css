@@ -498,3 +498,28 @@
       touches nothing else. If a theme needs a layout change, the design
       is wrong, not the theme.
    ============================================================ */
+
+/* Family dashboard palette */
+html:root, html:root[data-theme] {
+  --display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --body: var(--display);
+  --wall-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --track: .04em;
+  --radius: 18px; --radius-sm: 11px; --border: 1px;
+  --bg: #f5f7fa; --bg-2: #edf1f6;
+  --surface: #fff; --surface-2: #f2f6fb; --surface-3: #e3ebf6;
+  --ink: #21314a; --ink-2: #51627a; --ink-3: #69798d;
+  --on-bg: var(--ink); --on-bg-2: var(--ink-2); --on-bg-3: #596a82;
+  --line: #cbd7e6; --line-soft: #dfe7f0;
+  --accent: #3064c5; --accent-ink: #204fa7; --accent-2: #167363;
+  --on-accent: var(--accent-ink); --on-ok: var(--accent-2);
+  --gold: #5685cd; --gold-ink: #345684;
+  --cal-family: #166958; --cal-work: #714895; --cal-today: var(--accent);
+  --on-cal-family: var(--cal-family); --on-cal-work: var(--cal-work); --on-cal-today: var(--accent);
+  --disabled-bg: #e3e9f1; --disabled-ink: #51627a; --disabled-line: #aebed2;
+  --backdrop: rgba(31,49,74,.45);
+  --shadow: 0 5px 20px rgba(37,57,89,.08);
+  --shadow-sm: 0 2px 6px rgba(37,57,89,.06);
+  --hub-blue: #dfedff; --hub-mint: #def5eb; --hub-lilac: #efe7ff;
+  --hub-peach: #ffe9dc; --hub-rose: #ffe6ef;
+}

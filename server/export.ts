@@ -61,7 +61,7 @@ export function collectExport(db: DB, mods = MODULES, priorDir?: string): Export
     path: 'people.md',
     // people-fields:1 stays exactly as older readers expect it (rollback);
     // person-words:1 says pronoun and called lines are authoritative here.
-    content: `# The Burrow\n\nEveryone with a place in The Burrow.\n\n<!-- people-fields:1 -->\n${PERSON_WORDS_MARKER}\n\n${people}`,
+    content: `# Family Hub\n\nEveryone with a place in Family Hub.\n\n<!-- people-fields:1 -->\n${PERSON_WORDS_MARKER}\n\n${people}`,
   });
 
   for (const m of mods) files.push(...m.exportContent(db, text));

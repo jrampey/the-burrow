@@ -171,8 +171,8 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
       <p className="twl-count" role="status">{all ? 'All done!' : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />
-        <p className="label twl-label">My Burrow Koin <em>only mine</em></p>
-        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} Burrow Koin` : `${person.name} has ${koin.balance} Burrow Koin to spend`}>
+        <p className="label twl-label">My Family Coins <em>only mine</em></p>
+        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} Family Coins` : `${person.name} has ${koin.balance} Family Coins to spend`}>
           <span className="twl-purse-coin" data-picture="koin" ref={purse}><KitPicture place="root" name="koin" on="card" size={118} /></span>
           {koin.balance < 0
             ? <span className="twl-owes"><small>owes</small><b>{-koin.balance}</b></span>
@@ -221,7 +221,7 @@ function Pays({ item, size }: { item: TaskItem; size: number }) {
   const pays = taskPays(item);
   if (pays === null) return null;
   return (
-    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Family Coins`}>
       <small>{item.done ? 'earned' : 'pays'}</small>
       <span className="twl-pays-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={size} /></span>
       <b>{pays}</b>
@@ -271,7 +271,7 @@ function Tile({ item, saving, onMark, onHear, readAloud, picture, just }: { item
       <Steps item={item} saving={saving} onMark={onMark} />
       <span className="twl-tile-foot">
         {pays !== null ? (
-          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Family Coins`}>
             {Array.from({ length: Math.min(pays, 5) }, (_, i) => <span key={i} className="twl-coin" aria-hidden="true"><KitPicture place="root" name="koin-small" on="card" size={44} /></span>)}
             <b>{pays}</b>
           </span>

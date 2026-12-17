@@ -1,5 +1,5 @@
 /**
- * THE CALENDAR — a read-only mirror of two Google calendars.
+ * THE CALENDAR — a read-only mirror of shared and work calendars.
  *
  * Machine id `calendar`, family name "The Calendar". Two feeds: `family` (the
  * shared house calendar) and `work` (Alex's business primary, bound to one
@@ -9,7 +9,7 @@
  *
  * THE SHAPE OF THIS MODULE, against the house rule that shared content carries
  * per-person interaction: the mirror has NO per-person interaction. Its two
- * feeds only read (`google.ts`), and both mirror tables are named in
+ * feeds only read (Google, or Home Assistant for the family feed). Both mirror tables are named in
  * `NOT_IN_THE_EXPORT` — the mirror is transient by construction, and a durable
  * copy of Alex's work day committed to a git repository nightly would be a
  * genuine harm rather than a durability win.

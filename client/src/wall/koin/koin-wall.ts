@@ -51,7 +51,7 @@ export function koinArrival(lastSeen: number | undefined, koin: TasksKoinBoard |
 
 /** Her balance in words for a reader (ISC-88): a debt is said whole, never hidden or rounded. */
 export function koinSaid(name: string, balance: number): string {
-  return balance < 0 ? `${name} owes ${-balance} Burrow Koin` : `${name} has ${balance} Burrow Koin`;
+  return balance < 0 ? `${name} owes ${-balance} Family Coins` : `${name} has ${balance} Family Coins`;
 }
 
 /** A whole number with its sign, as the story writes an amount: "+5", "−3" (a true minus), "0". */

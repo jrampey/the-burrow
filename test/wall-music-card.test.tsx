@@ -135,3 +135,14 @@ test('controls: with two rooms playing, Pause keeps the card on the room it paus
   const playing = house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'A' }), room(BEDROOM, 'Master Bedroom', { state: 'Playing', title: 'B' })]);
   expect(wallNowPlaying(playing, BEDROOM, wallKeepRoom(playing, BEDROOM, null, now))).toMatchObject({ room: BEDROOM });
 });
+
+test('Spotify shows activity only while the song plays', () => {
+  const spotify = { playing: true, title: 'Song title', artist: 'Artist' };
+  const active = card({ ...idleHouse(), spotify });
+  expect(active).toContain('Actively playing');
+  expect(active).toContain('spotify-bars');
+  expect(active).toContain('Song title');
+  const recent = card({ ...idleHouse(), spotify: { ...spotify, playing: false } });
+  expect(recent).toContain('Recently played');
+  expect(recent).not.toContain('spotify-bars');
+});

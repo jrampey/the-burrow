@@ -28,6 +28,7 @@ import type { BurrowModule, Ctx, ExportFile, PanelApiCtx, RestorePeople } from '
 import * as faces from './faces.ts';
 import * as front from './front.ts';
 import * as motion from './motion.ts';
+import { album } from './album.ts';
 import { assetImageResponse, faceResponse, videoResponse } from './bytes.ts';
 import { uuid } from './items.ts';
 import { exportMapping, familyPerson, mappingRows, requireParent, restoreMapping, setMapping } from './mapping.ts';
@@ -67,6 +68,10 @@ const now = () => Date.now();
  */
 async function wallPhotosApi({ db, req, ip, method, subPath }: PanelApiCtx): Promise<Response | null> {
   if (method !== 'GET') return null;
+  if (subPath.startsWith('/album/')) {
+    if (!inNets(ip, process.env.BURROW_WALL_NETS ?? '127.0.0.1,::1,private')) throw notFound('No such photo');
+    return album.photo(subPath.slice('/album/'.length));
+  }
   const demo = isPensieveDemo(db);
   const wide = demo || inNets(ip, process.env.BURROW_WALL_NETS);
   if (subPath === '/memories') return wide ? json(memoriesView(db, now())) : null;
@@ -123,6 +128,14 @@ export const pensieve: BurrowModule = {
     ...laneList(motion, motion.MIGRATIONS),
   ],
   routes: [
+    { method: 'GET', path: '/album', scope: 'pensieve:read', handler: ctx => {
+      familyViewer(ctx);
+      return { slides: album.slides(false) };
+    } },
+    { method: 'GET', path: '/album/:id', scope: 'pensieve:read', handler: ctx => {
+      familyViewer(ctx);
+      return album.photo(ctx.params.id);
+    } },
     { method: 'GET', path: '/today', scope: 'pensieve:read', handler: ctx => {
       return todayView(ctx.db, now(), familyViewer(ctx));
     } },

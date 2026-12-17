@@ -372,7 +372,7 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
   test('set: a refusal reads in words; before the first answer the page says it is reading', () => {
     expect(view({ problem: 'that day has gone by' })).toContain('<p class="dinner-problem" role="alert">that day has gone by</p>');
     expect(view({ page: null })).toContain('Reading the days ahead…');
-    expect(view({ page: null, problem: 'The Burrow did not answer. Try again.' })).not.toContain('Reading');
+    expect(view({ page: null, problem: 'Family Hub did not answer. Try again.' })).not.toContain('Reading');
   });
 
   test('set: the small rules the page reads days and lines by', () => {

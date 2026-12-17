@@ -207,7 +207,7 @@ export function ReviewMasthead({
       <button
         type="button"
         className="review-leave"
-        aria-label="Back to the Burrow"
+        aria-label="Back to Family Hub"
         onClick={onLeave}
       >
         <Icon name="arrowLeft" />
@@ -412,7 +412,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
                 <div style={{ height: 10 }} />
               </>
             ) : null}
-            <button className="cta" onClick={onLeave}>Back to the Burrow</button>
+            <button className="cta" onClick={onLeave}>Back to Family Hub</button>
           </div>
         </div>
       </div>

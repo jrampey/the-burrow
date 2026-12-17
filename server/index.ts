@@ -1,3 +1,4 @@
+import { startReadings } from './family-reading.ts';
 import { createApp } from './app.ts';
 import { installShutdownGuard } from './lib/shutdown.ts';
 import { startModules } from './modules/index.ts';
@@ -20,6 +21,7 @@ const { db, fetch } = createApp();
 // The one place background lanes come alive. `createApp` stays inert on
 // purpose, so tests, drills and scripts never acquire a ticking timer.
 startModules(db);
+startReadings();
 installShutdownGuard(db);
 
 const server = Bun.serve({
@@ -37,4 +39,4 @@ const server = Bun.serve({
   },
 });
 
-console.log(`The Burrow is open at http://${server.hostname}:${server.port}`);
+console.log(`Family Hub is open at http://${server.hostname}:${server.port}`);

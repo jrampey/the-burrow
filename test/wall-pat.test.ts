@@ -869,11 +869,11 @@ describe('ISC-57, ISC-58, ISC-59: her own feed, reconnecting, and screens withou
     globalThis.fetch = realFetch;
   });
 
-  test('local feed: the glow needs only the Pi\'s loopback feed, with the Burrow server unreachable', () => {
+  test('local feed: the glow needs only the Pi\'s loopback feed, with Family Hub server unreachable', () => {
     let calls = 0;
     globalThis.fetch = (() => {
       calls += 1;
-      return Promise.reject(new Error('the Burrow is unreachable'));
+      return Promise.reject(new Error('Family Hub is unreachable'));
     }) as unknown as typeof fetch;
     const r = rig();
     expect(r.socket().url).toBe('ws://127.0.0.1:6055');

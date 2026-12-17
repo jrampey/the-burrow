@@ -7,6 +7,7 @@
  * can answer; they report `offline` rather than fail when it does not.
  */
 
+import { album } from './album.ts';
 import { notFound } from '../../lib/http.ts';
 import type { DB } from '../../db.ts';
 import { dayOf, tz } from '../calendar/time.ts';
@@ -536,6 +537,8 @@ export function wallImageIds(db: DB): Set<string> {
 }
 
 export function panelView(db: DB, at: number) {
+  const shared = album.slides(true);
+  if (shared.length) return { status: 'ok' as const, asOf: null, slides: shared };
   const { asOf, slides } = slidesView(db);
   return { status: statusOf(asOf, at), asOf, slides };
 }

@@ -1,3 +1,4 @@
+import { AlbumViewer } from '../../screens/SharedAlbum.tsx';
 /**
  * The wall's memories viewer (run ISA burrow-wall-memories; approved look:
  * design/wall-memories-mockup.html, Alex 2026-11-22: "Yes, build it").
@@ -284,7 +285,13 @@ export type WallMemoriesProps = {
   loadYear?: (year: number) => Promise<PensieveWallYearDay>;
 };
 
-export function WallMemories({ opened, slides, onClose, load = api.panelPensieveMemories, loadYear = api.panelPensieveMemoriesYear }: WallMemoriesProps) {
+export function WallMemories(props: WallMemoriesProps) {
+  if (props.opened.album) return <AlbumViewer slides={props.slides.filter(s => s.album === props.opened.album)}
+    opened={props.opened} onClose={props.onClose} />;
+  return <DayMemories {...props} />;
+}
+
+function DayMemories({ opened, slides, onClose, load = api.panelPensieveMemories, loadYear = api.panelPensieveMemoriesYear }: WallMemoriesProps) {
   const first = useMemo(() => slidePhoto(opened), [opened]);
   const [set, setSet] = useState<MemorySet>(() => withPhoto(slidesSet(slides), first));
   const [currentId, setCurrentId] = useState<string | null>(() => first?.id ?? null);

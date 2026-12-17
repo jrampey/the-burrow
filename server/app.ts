@@ -34,7 +34,9 @@ import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
 import { readBranding } from './seed.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
-import { houseTimeZone } from './modules/calendar/time.ts';
+import { dayOf, houseTimeZone } from './modules/calendar/time.ts';
+import { readingFor, recapHistory } from './family-reading.ts';
+import { planDay } from '../shared/bible-recap.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
 
 /**
@@ -376,7 +378,9 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), blocks });
+    const tz = houseTimeZone();
+    const recapDay = planDay(dayOf(today.getTime(), tz));
+    return json({ today: today.toISOString(), tz, bibleRecapDay: recapDay, reading: readingFor(recapDay), recapHistory: recapHistory(dayOf(today.getTime(), tz)), season, branding: readBranding(), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
@@ -460,6 +464,23 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     return response;
   }
 
+  if (path === '/api/household/search' && req.method === 'GET') {
+    requireScope(actor, 'core:read');
+    if (actor.kind !== 'user' || actor.user.role === 'guest') throw forbidden('family access required');
+    if (process.env.BURROW_NOTES_ENABLED !== '1') throw notFound();
+    const q = url.searchParams.get('q')?.trim();
+    if (!q || q.length > 400) throw badRequest('Enter a question of up to 400 characters.');
+    try {
+      const target = new URL('/search', 'http://household-notes:8080');
+      target.searchParams.set('q', q);
+      const response = await fetch(target, { signal: AbortSignal.timeout(65000) });
+      if (response.ok) return json(await response.json());
+    } catch {
+      // The notes service can be offline independently of the portal.
+    }
+    return json({ error: 'unavailable', message: 'Local search is unavailable. Try again shortly.' }, { status: 503 });
+  }
+
   if (path === '/api/home' && req.method === 'GET') {
     requireScope(actor, 'core:read');
     const userId =
@@ -473,6 +494,12 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const today = new Date();
     const seenAs = actor.kind === 'user' && actor.via !== undefined;
     const widgets: Record<string, unknown> = {};
+    if (process.env.BURROW_NOTES_ENABLED === '1' && actor.kind === 'user' && actor.user.role !== 'guest') widgets.household = true;
+    if (actor.kind === 'user' && actor.user.role !== 'guest') {
+      const date = dayOf(today.getTime(), houseTimeZone());
+      widgets.reading = readingFor(planDay(date));
+      widgets.recapHistory = recapHistory(date);
+    }
     for (const m of MODULES) {
       if (m.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, m.id)) continue;
       if (hasScope(actor, `${m.id}:read`)) {
@@ -666,7 +693,7 @@ export function stampTheme(html: string, theme: string): string {
 export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => string = () => EVERYDAY.theme): Response {
   if (!existsSync(clientRoot)) {
     return new Response(
-      'The Burrow client is not built yet.\n\n  cd ~/code/burrow && bun run build\n',
+      'Family Hub client is not built yet.\n\n  cd ~/code/burrow && bun run build\n',
       { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } },
     );
   }

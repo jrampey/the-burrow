@@ -38,7 +38,7 @@ export function mappedNames(db: DB, viewerId: string | null): Map<string, string
   return new Map(rows.map((row) => [row.person_id, nameFor(db, row.user_id, row.name, viewerId)]));
 }
 
-/** Immich person id → Burrow person id, for every live mapping. */
+/** Immich person id → Household member id, for every live mapping. */
 export function mappedUsers(db: DB): Map<string, string> {
   const rows = db.query<{ person_id: string; user_id: string }, []>(
     // guests: already filters guests: SQL role clause; a guest is never a mapping target
@@ -78,10 +78,10 @@ const PATH = 'pensieve/people.md';
 const HEAD = [
   '# Pensieve: who is who in the photos',
   '',
-  'Every photo and video lives in the house Immich. The Burrow keeps only this',
+  'Every photo and video lives in the house Immich. Family Hub keeps only this',
   'list, which says which person Immich recognises is which person in the family.',
   '',
-  '| Immich person | Name in Immich | Burrow person |',
+  '| Immich person | Name in Immich | Household member |',
   '| --- | --- | --- |',
 ];
 

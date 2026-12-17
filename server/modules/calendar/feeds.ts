@@ -28,6 +28,7 @@ export { FEED_IDS };
 
 export type FeedConfig = {
   id: CalendarFeedId;
+  homeAssistantEntity?: string;
   refreshToken: string | null;
   calendarId: string | null;
   /**
@@ -106,6 +107,13 @@ export function pollMs(): number {
 
 export function feedConfig(id: CalendarFeedId): FeedConfig {
   if (id === 'family') {
+    const homeAssistantEntity = envValue('BURROW_CAL_HASS_ENTITY');
+    if (homeAssistantEntity) {
+      return {
+        id, homeAssistantEntity, configured: true, client: null,
+        refreshToken: null, calendarId: null, username: null, labelOverride: null,
+      };
+    }
     const refreshToken = envValue('BURROW_CAL_FAMILY_REFRESH_TOKEN');
     const calendarId = envValue('BURROW_CAL_FAMILY_CALENDAR_ID');
     return {
@@ -173,7 +181,7 @@ export type WallConfig = {
 
 export function wallConfig(): WallConfig {
   return {
-    refreshToken: envValue('BURROW_CAL_WALL_REFRESH_TOKEN'),
+    refreshToken: feedConfig('family').homeAssistantEntity ? null : envValue('BURROW_CAL_WALL_REFRESH_TOKEN'),
     account: envValue('BURROW_CAL_WALL_ACCOUNT'),
     client: wallClientFrom(process.env)?.client ?? null,
     familyCalendarId: envValue('BURROW_CAL_FAMILY_CALENDAR_ID'),
@@ -208,7 +216,8 @@ export function anyConfigured(): boolean {
  * perfectly good refresh token and have nowhere to take it.
  */
 export function liveFeeds(): FeedConfig[] {
-  return feedConfigs().filter(({ configured, client }) => configured && !!client);
+  return feedConfigs().filter(({ configured, client, homeAssistantEntity }) =>
+    configured && Boolean(client || homeAssistantEntity));
 }
 
 type FeedRow = {
@@ -423,7 +432,7 @@ export function seedFeeds(db: DB, at: number): void {
       // work feed bound to nobody keeps reporting that first — the binding is
       // the more specific error, and a client that is merely absent is named by
       // its own settings anyway.
-      const missingClient = config.configured && !config.client;
+      const missingClient = config.configured && !config.client && !config.homeAssistantEntity;
       // Seeding runs at process start, which is the human act of restarting the
       // service — so it is also the moment a `disconnected` feed gets one more
       // chance. A pause is a deliberate choice and survives; a connection and

@@ -134,7 +134,7 @@ export function Profile({
         <div className="fc-ground-actions">
           <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
         </div>
-        <p className="fc-ground-note">Nobody by that name lives in The Burrow.</p>
+        <p className="fc-ground-note">Nobody by that name lives in Family Hub.</p>
       </main>
     );
   }
@@ -261,7 +261,7 @@ export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
         week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
         week.letters ? `${week.letters} ${week.letters === 1 ? 'letter' : 'letters'} sent this week` : null,
         week.map ? `${week.map} Map ${week.map === 1 ? 'change' : 'changes'} this week` : null,
-        week.other ? `${week.other} other Burrow ${week.other === 1 ? 'change' : 'changes'} this week` : null,
+        week.other ? `${week.other} other household ${week.other === 1 ? 'change' : 'changes'} this week` : null,
       ].filter((line): line is string => line !== null)
     : [];
 

@@ -1,3 +1,4 @@
+import { SpotifyStatus } from '../../SpotifyStatus.tsx';
 import { useEffect, useState } from 'react';
 import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
 import { musicCard } from './music.ts';
@@ -99,14 +100,22 @@ export function MusicCard({
     live.run(() => api.panelMusicControl(np.room, action));
   };
   const lost = !state.connected && !np;
+  const song = state.spotify;
+  const showSong = song && (song.playing || np?.state !== 'playing');
+  const sameTrack = song?.playing && np?.state === 'playing' && song.title === np.title && song.artist === np.by;
   return (
     <>
-      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label="Music">
-        <h2 className="wall-label">Music {np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
-        {np ? (
+      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={song?.playing || np?.state === 'playing' ? 'true' : 'false'} aria-label="Music">
+        <h2 className="wall-label">Music {showSong ? <em>Spotify · <SpotifyStatus playing={song.playing} /></em> : np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
+        {showSong && !sameTrack ? (
           <div className="wall-np">
             <div className="wall-disc" aria-hidden="true" />
-            <div className="wall-np-words"><b>{np.title}</b><span>{np.by}</span></div>
+            <div className="wall-np-words"><b>{song.title}</b><span>{song.artist}{song.device && <> · {song.device}</>}</span></div>
+          </div>
+        ) : np ? (
+          <div className="wall-np">
+            <div className="wall-disc" aria-hidden="true" />
+            <div className="wall-np-words"><b>{np.title}</b><span>{np.by}{sameTrack && song?.device && <> · {song.device}</>}</span></div>
             <div className="wall-ctl">
               <button type="button" className="wall-ctl-small" aria-label="Back" data-music="back" disabled={live.busy} onClick={() => control('back')}>{BACK}</button>
               <button

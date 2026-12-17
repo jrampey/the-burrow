@@ -1,3 +1,4 @@
+import { spotifyDisplay } from './spotify-display.ts';
 import type { HomeAssistantClient } from '../../ha.ts';
 import {
   currentMusicHomeAssistant as currentHomeAssistant,
@@ -40,7 +41,7 @@ export function musicWidget(db: DB, user: string) {
 export async function roomView(db: DB, user: string) {
   const client = await sharedHomeAssistant();
   const players = client ? await pairedMusicPlayers(client) : new Map<string, string>();
-  return { rooms: Object.keys(ROOM_NAMES).map(id => roomState(client, id, players.get(id) ?? null)), target: targetRoom(db, user) };
+  return { ...await spotifyDisplay(), rooms: Object.keys(ROOM_NAMES).map(id => roomState(client, id, players.get(id) ?? null)), target: targetRoom(db, user) };
 }
 export async function pairedMusicPlayers(client: HomeAssistantClient): Promise<Map<string, string>> {
   try { return await client.musicPlayers(); }

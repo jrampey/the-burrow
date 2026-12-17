@@ -25,6 +25,9 @@ var/
 # Personal family roster (kept untracked so public GitHub forks never commit real children's names, birthdays, or PINs)
 data/family.local.json
 
+# Private household floorplans are built into local Docker images only.
+client/src/map/house.local/
+
 # Anki runtime roots in this checkout. Production roots live outside the repo;
 # custom development paths belong under sidecar/ or var/, never client/.
 /collections/
@@ -64,3 +67,5 @@ data/family.local.json
 
 # Claude Code harness scratch (agent worktrees live here) — never tracked
 .claude/
+
+docker-compose.override.yml

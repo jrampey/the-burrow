@@ -72,7 +72,7 @@ function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind): CardN
   else if (typeof value === 'string') {
     if (value.length > MAX_FIELD_CHARS) throw badRequest(`${name} is at most ${MAX_FIELD_CHARS} characters`);
     const read = sanitizeField(escapeHtml(value.normalize('NFC')), () => null);
-    if (read.missing.length) throw badRequest(`${name} names a recording the Burrow does not have: ${read.missing.join(', ')}`);
+    if (read.missing.length) throw badRequest(`${name} names a recording Family Hub does not have: ${read.missing.join(', ')}`);
     nodes = read.nodes;
   } else if (isNodeList(value)) {
     nodes = value;
@@ -85,7 +85,7 @@ function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind): CardN
   mediaIn(nodes, media);
   for (const id of media) {
     const row = db.query<{ kind: string }, [string]>('SELECT kind FROM media WHERE id = ?').get(id);
-    if (!row) throw badRequest(`${name} names a picture or recording the Burrow does not have`);
+    if (!row) throw badRequest(`${name} names a picture or recording Family Hub does not have`);
   }
   return nodes;
 }
@@ -170,7 +170,7 @@ export function saveVerse(
   for (const item of pile) {
     if (item.pile !== 'whole' || !item.picture) continue;
     const row = db.query<{ kind: string }, [string]>('SELECT kind FROM media WHERE id = ?').get(item.picture);
-    if (!row || row.kind !== 'image') throw badRequest('the whole-verse picture is not a picture the Burrow has');
+    if (!row || row.kind !== 'image') throw badRequest('the whole-verse picture is not a picture Family Hub has');
   }
   // What the builder proposes for this verse, kept beside what was saved (ISC-62, ISC-63).
   const built = buildPile(reference, text).pile;

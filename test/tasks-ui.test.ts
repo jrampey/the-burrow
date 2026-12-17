@@ -27,7 +27,7 @@ afterEach(cleanupTasks);
 // Now Burrow Koin is a girl's own balance, which may be shown, and what a task pays, on her own list.
 // Still refused: ranking, a leaderboard, sorting the girls by amount, a family total, and the private
 // `worth` column by its own name.
-test('Burrow Koin under Alex\'s 2026-11-22 decision: a balance per girl is allowed; no payload ranks, sorts or totals the girls',async()=>{
+test('Family Coins under Alex\'s 2026-11-22 decision: a balance per girl is allowed; no payload ranks, sorts or totals the girls',async()=>{
   const {app,call}=house();
   // Balances out of order in both directions, so a payload sorted by amount, most first or least
   // first, differs from family order (the Koin review's note that rising amounts let an ascending sort pass).

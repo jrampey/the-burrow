@@ -22,9 +22,9 @@ function walkFiles(dir: string): string[] {
 describe('ISC-13 configurable house branding and zero hardcoded legacy branding', () => {
   test('readBranding returns defaults from data/family.json and supports custom overrides', async () => {
     expect(readBranding()).toEqual({
-      houseName: 'The Burrow',
-      dailyTitle: 'The Daily Burrow',
-      coinName: 'Burrow Koin',
+      houseName: 'Family Hub',
+      dailyTitle: 'The Family Daily',
+      coinName: 'Family Coins',
     });
 
     const tmp = mkdtempSync(join(tmpdir(), 'burrow-branding-test-'));

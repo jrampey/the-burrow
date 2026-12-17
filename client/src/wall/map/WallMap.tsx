@@ -24,6 +24,7 @@ import { mapSpellVerb } from '../../screens/Map.tsx';
 import { MAP_HOUSE_BOX } from '../../screens/map-house.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
 import { WallMapFloor } from './WallMapFloor.tsx';
+import { hasHouseFloorplan, HouseFloorplan } from '../../map/HouseFloorplan.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
 import './wall-map.css';
@@ -440,6 +441,29 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
 }
 
 export function WallMap(props: WallMapProps) {
+  if (hasHouseFloorplan) {
+    return (
+      <HouseFloorplan
+        wall
+        devices={props.state.devices}
+        busy={props.busy}
+        problem={props.refusalLine || props.lostLine}
+        onDevice={(device) => {
+          if (device.kind === 'light') props.onLamp(device);
+          else if (device.kind === 'switch') props.onSwitch(device);
+          else if (device.kind === 'camera') props.onCamera(device);
+          else if (device.kind === 'media') props.onMedia(device);
+        }}
+      >
+        {props.state.spells.length ? <Spells spells={props.state.spells} busy={props.spellBusy} leaving={props.ink === 'out'} onCast={props.onCast} /> : null}
+        {props.card ? <div className="house-floorplan-card">{props.card}</div> : null}
+      </HouseFloorplan>
+    );
+  }
+  return <StandardWallMap {...props} />;
+}
+
+function StandardWallMap(props: WallMapProps) {
   const { state, busy, ink, round, onReplay, spellBusy, onCast, card, cardPlace, lostLine, refusalLine } = props;
   const fit = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);

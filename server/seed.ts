@@ -91,9 +91,9 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
   return {
-    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : 'The Burrow',
-    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : 'The Daily Burrow',
-    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : 'Burrow Koin',
+    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : 'Family Hub',
+    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : 'The Family Daily',
+    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : 'Family Coins',
     members: (raw.members ?? []).map((m, idx) => {
       const pronoun = normalizePronoun(m.pronoun);
       return {
@@ -384,7 +384,7 @@ if (import.meta.main) {
   if (issued.length) {
     const credentialsPath = initialCredentialsPath(dbPath);
     const body =
-      `The Burrow — first-run sign-ins, generated ${now()}\n\n` +
+      `Family Hub — first-run sign-ins, generated ${now()}\n\n` +
       `Deliver these passwords securely, then delete this file. They are hashed in the database;\n` +
       `this is the only plain copy. Change any of them with:\n` +
       `  bun server/seed.ts --set-secret <name> <secret>\n\n` +

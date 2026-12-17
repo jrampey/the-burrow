@@ -228,7 +228,7 @@ export function writeDeckMedia(apkg: Apkg, mediaDir: string): DeckMedia {
   const out: DeckMedia = new Map();
   for (const [name, bytes] of apkg.media) {
     const type = classifyMedia(bytes);
-    if (!type) throw new DeckFileError(`the deck file's ${name} is not a picture or a sound the Burrow accepts`);
+    if (!type) throw new DeckFileError(`the deck file's ${name} is not a picture or a sound Family Hub accepts`);
     const id = new Bun.CryptoHasher('sha256').update(bytes).digest('hex');
     mkdirSync(mediaDir, { recursive: true });
     const path = join(mediaDir, `${id}.${type.ext}`);

@@ -28,7 +28,7 @@ test('duplicate session cookies in either order refuse both cookie names with ex
       const response = name === SECURE_COOKIE ? await s.call(cookie) : await s.app.fetch(new Request('http://burrow.burrow.local/api/session', { headers: { cookie } }));
       expect(await response.json()).toEqual({ user: null });
       expect(response.headers.has('set-cookie')).toBe(false);
-      expect(log.mock.calls.slice(before)).toEqual([['Duplicate Burrow session cookie refused.']]);
+      expect(log.mock.calls.slice(before)).toEqual([['Duplicate Family Hub session cookie refused.']]);
     }
   } finally { log.mockRestore(); }
 });

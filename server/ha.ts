@@ -581,6 +581,10 @@ export class HomeAssistantClient {
       }
       const pairs = new Map<string, string>();
       for (const id of MUSIC_SONOS_SPEAKERS) {
+        if (entities.some(e => e.entity_id === id && e.platform === 'music_assistant')) {
+          pairs.set(id, id);
+          continue;
+        }
         const room = entities.find(e => e.entity_id === id && e.platform === 'sonos');
         const rings = identifiers.get(room?.device_id) ?? [];
         const candidates = entities.filter(e => e.platform === 'music_assistant' && /^media_player\.[a-z0-9_]+$/.test(e.entity_id) && (identifiers.get(e.device_id) ?? []).some(r => rings.includes(r)));
@@ -740,6 +744,21 @@ export class HomeAssistantClient {
       throw new Error('Home Assistant request escaped its configured authority');
     }
     return url;
+  }
+
+  async calendarEvents(entityId: string, start: string, end: string): Promise<unknown[]> {
+    if (!/^calendar\.[a-z0-9_]+$/.test(entityId)) {
+      throw new Error('Set BURROW_CAL_HASS_ENTITY to a Home Assistant calendar entity ID');
+    }
+    const query = new URLSearchParams({ start, end });
+    const response = await this.request(`/api/calendars/${entityId}?${query}`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error(`Home Assistant calendar returned HTTP ${response.status}`);
+    const events: unknown = await response.json();
+    if (!Array.isArray(events)) throw new Error('Home Assistant calendar returned an invalid event list');
+    return events;
   }
 
   private async request(path: string, init: RequestInit): Promise<Response> {

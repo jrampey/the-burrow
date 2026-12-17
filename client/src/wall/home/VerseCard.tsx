@@ -24,15 +24,18 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
 export function VerseCard({
   verse,
   bread,
+  recapDay,
 }: {
   verse: { reference: string; text: string } | null | undefined;
   bread: DevotionsPanelBlock | null | undefined;
+  recapDay?: number;
 }) {
   const text = useRef<HTMLParagraphElement>(null);
-  useFitText(text, VERSE_SIZES, verse?.text ?? '', breadLayoutKey(bread));
+  useFitText(text, VERSE_SIZES, verse?.text ?? '', `${breadLayoutKey(bread)}|${recapDay !== undefined}`);
   return (
     <section className="wall-card wall-verse" data-wall-card="verse" data-bread={bread ? 'true' : 'false'} aria-label="This week">
       <h2 className="wall-label">This week {verse?.reference ? <em>{verse.reference}</em> : null}</h2>
+      {recapDay !== undefined ? <p className="wall-bible-recap">Bible Recap · Day {recapDay}</p> : null}
       {verse
         ? <p ref={text} className="wall-v">{verse.text}</p>
         // The house sends null when no verse is set; a block the wall does not hold is not that.

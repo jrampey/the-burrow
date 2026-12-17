@@ -11,6 +11,8 @@ services:
       # run `mkdir -p var` first (so Docker does not create a root-owned directory on Linux), then use:
       # - ./var:/app/var
     environment:
+      BURROW_NOTES_ENABLED: ${BURROW_NOTES_ENABLED:-0}
+      RECAP_AI: 'http://recap-ai:11434'
       BURROW_TZ: ${BURROW_TZ:-America/Chicago}
       BURROW_WALL_NETS: ${BURROW_WALL_NETS:-127.0.0.1,::1,private}
     # Optional: copy .env.example to .env when connecting live integrations.
@@ -20,5 +22,19 @@ services:
         required: false
     restart: unless-stopped
 
+
+  recap-ai:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "10s"
+    volumes:
+      - recap-models:/root/.ollama
+    cpus: 1.5
+    mem_limit: 2304m
+    restart: unless-stopped
+
 volumes:
+  recap-models:
   burrow-data:

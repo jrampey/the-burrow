@@ -287,9 +287,9 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
   if (!by || by.role !== 'admin') throw new ProgressRefused('by', `the import is run by a parent; ${input.by} is not one`);
   // guests: export/restore/migration: the one import step resolves whose progress it is; no name leaves it
   const person = db.query<{ id: string }, [string]>('SELECT id FROM users WHERE username = ? AND disabled_at IS NULL').get(input.person);
-  if (!person) throw new ProgressRefused('person', `the Burrow has nobody called ${input.person}`);
+  if (!person) throw new ProgressRefused('person', `Family Hub has nobody called ${input.person}`);
   const family = getDeckBySlug(db, 'family-verses');
-  if (!family || family.kind !== 'verses') throw new ProgressRefused('deck', 'the Burrow has no Family Verses deck');
+  if (!family || family.kind !== 'verses') throw new ProgressRefused('deck', 'Family Hub has no Family Verses deck');
   if (!db.query('SELECT 1 FROM scriptorium_deck_members WHERE deck_id = ? AND user_id = ?').get(family.id, person.id)) {
     throw new ProgressRefused('person', `${input.person} does not study Family Verses`);
   }
@@ -333,11 +333,11 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
   const missing: string[] = [];
   for (const n of input.map.notes) if ((fileCardsOf.get(n.nid)?.length ?? 0) < n.cards) missing.push(`note ${n.nid} (${n.cards} cards, the file holds ${fileCardsOf.get(n.nid)?.length ?? 0})`);
   for (const c of burrowCards) if (!inFile.has(`${c.origin.slice(origin.length)}:${c.ord}`)) missing.push(`card ${c.origin.slice(origin.length)}:${c.ord}`);
-  if (!switchPin || burrowCards.length !== switchPin.cards) missing.push(`the Burrow holds ${burrowCards.length} cards of the switched deck file, its table pins ${switchPin?.cards ?? 'none'}`);
+  if (!switchPin || burrowCards.length !== switchPin.cards) missing.push(`Family Hub holds ${burrowCards.length} cards of the switched deck file, its table pins ${switchPin?.cards ?? 'none'}`);
   if (missing.length) throw new ProgressRefused('missing_cards', `the file does not hold every card of the switched deck file: ${missing.slice(0, 10).join('; ')}`);
   const burrowIds = new Set(burrowCards.map((c) => c.id));
   const extra = pf.file.cards.filter((c) => switchNotes.has(c.nid) && !burrowIds.has(burrowCardId(c.nid, c.ord))).map((c) => `${c.nid}:${c.ord}`);
-  if (extra.length) throw new ProgressRefused('extra_cards', `the file holds cards on the switched notes the Burrow lacks: ${extra.join(', ')}`);
+  if (extra.length) throw new ProgressRefused('extra_cards', `the file holds cards on the switched notes Family Hub lacks: ${extra.join(', ')}`);
 
   // Every card in a state this importer brings in; every line on a card of the file, before the switch.
   const scheduled = new Set(pf.schedules.map((c) => c.id));
@@ -347,7 +347,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
       throw new ProgressRefused('history', `review ${line.id} is on card ${line.cardId}, which the file does not hold`);
     }
     if (line.at >= Date.parse(switchedAt)) {
-      throw new ProgressRefused('history', `review ${line.id} was made at ${new Date(line.at).toISOString()}, at or after the switch (${switchedAt}): the Burrow cannot take Anki answers given after it`);
+      throw new ProgressRefused('history', `review ${line.id} was made at ${new Date(line.at).toISOString()}, at or after the switch (${switchedAt}): Family Hub cannot take Anki answers given after it`);
     }
     linesOf.set(line.cardId, [...(linesOf.get(line.cardId) ?? []), line]);
   }
@@ -365,7 +365,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
 
   // A verse the export adds must still be waiting, or absent.
   const live = input.progressMap.verses.filter((v) => verseByReference(db, family.id, v.reference)?.status === 'live').map((v) => v.reference);
-  if (live.length) throw new ProgressRefused('verse_live', `already live in the Burrow (a parent saved it after the switch): ${live.join(', ')}`);
+  if (live.length) throw new ProgressRefused('verse_live', `already live in Family Hub (a parent saved it after the switch): ${live.join(', ')}`);
 
   const media: DeckMedia = writeDeckMedia(pf.file, input.mediaDir);
   const step = (n: number) => {
@@ -508,7 +508,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
         durationMs: Math.min(p.line.durationMs, MAX_DURATION_MS),
         paramsId: null,
       });
-      if (!inserted) throw new Error(`review ${p.line.id} is already an answer in the Burrow`);
+      if (!inserted) throw new Error(`review ${p.line.id} is already an answer in Family Hub`);
     }
     step(4);
 

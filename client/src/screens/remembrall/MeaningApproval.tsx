@@ -16,7 +16,7 @@ import { problemOf } from './pile-edit.ts';
  * An approved draft becomes a New card at the end of its verse's pile (ISC-68, the server's).
  */
 
-export const RULE_LINE = 'The Burrow drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.';
+export const RULE_LINE = 'Family Hub drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.';
 export const GIRL_LINE = 'Only Daddy or Mommy can approve a meaning card. Meaning cards join your deck after one of them reads it and says yes.';
 export const EMPTY_LINE = 'No meaning cards are waiting for a parent.';
 export const DELETE_QUESTION = 'Delete this draft? It will never be studied.';
@@ -161,7 +161,7 @@ export function MeaningView(p: MeaningViewProps) {
       {verses.length === 0 && (
         <section className="card ma-empty" aria-label="Nothing waiting">
           <p>{EMPTY_LINE}</p>
-          <p className="meta">When someone adds a verse, the Burrow drafts two to four questions about what it means. They wait here for a parent.</p>
+          <p className="meta">When someone adds a verse, Family Hub drafts two to four questions about what it means. They wait here for a parent.</p>
           <a className="ak-btn" href={REMEMBRALL_PATHS.add(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.add(p.deck.slug))}>Add a verse</a>
         </section>
       )}

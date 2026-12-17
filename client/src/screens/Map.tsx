@@ -38,6 +38,7 @@ import {
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
+import { hasHouseFloorplan, HouseFloorplan } from '../map/HouseFloorplan.tsx';
 import {
   MAP_HOUSE_BOX,
   houseCanvasStyle,
@@ -2056,7 +2057,7 @@ export function MapPresentation({
       'map-screen',
       still ? 'map-still' : '',
     ].filter(Boolean).join(' ')}>
-      <header className="map-masthead">
+      {!hasHouseFloorplan && <header className="map-masthead">
         <p className="map-presents">
           Messrs. Moony · Wormtail · Padfoot · Prongs{' '}
           <br />
@@ -2067,9 +2068,23 @@ export function MapPresentation({
           being a true &amp; faithful survey of the house, its candles &amp; its comforts
         </p>
         {stickerSpots?.masthead}
-      </header>
+      </header>}
 
-      <div className="map-parchment">
+      {hasHouseFloorplan ? (
+        <HouseFloorplan
+          devices={state.devices}
+          busy={busyDevices}
+          titleId={titleId}
+          onDevice={(device) => {
+            if (device.kind === 'camera') onCameraOpen?.(device);
+            else if (device.kind === 'media') onMediaOpen?.(device);
+            else onToggle?.(device);
+          }}
+        >
+          {dinnerControl}
+          {spellStrip}
+        </HouseFloorplan>
+      ) : <div className="map-parchment">
         {stickerSpots?.parchment}
         {dinnerControl}
         <div ref={floorSwitchRef} className="map-floor-switch" role="group" aria-label="Map floor">
@@ -2113,8 +2128,8 @@ export function MapPresentation({
           <span><i className="map-legend-footprint" aria-hidden="true" />someone is about</span>
         </div>
         {stickerSpots?.legend}
-      </div>
-      {unfold ? <div
+      </div>}
+      {!hasHouseFloorplan && unfold ? <div
         className="map-unfold"
         aria-hidden="true"
         onAnimationEnd={(event) => {

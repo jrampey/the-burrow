@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Burrow Koin">
-<title>Burrow Koin</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Family Coins">
+<title>Family Coins</title>
 <defs><clipPath id="kc1"><circle cx="100" cy="100" r="68"/></clipPath></defs>
 <g stroke-linecap="round" stroke-linejoin="round">
 <path d="M 196.2 99.4C195.8 152.9 153.6 195.7 100.5 195.8C46.7 196.3 4.4 153.5 3.7 100.0C3.7 46.7 46.6 3.9 100.2 4.0C152.9 3.6 196.2 46.8 196.5 100.4 Z" fill="#b8862a" transform="translate(1.6 1.3)"/>

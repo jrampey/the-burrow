@@ -1,3 +1,4 @@
+import { SpotifyStatus } from '../SpotifyStatus.tsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api, isRefusal, type MusicBrowse, type MusicGroup, type MusicItem, type MusicPlay, type MusicQuestion, type MusicQueue, type MusicResult, type MusicRoom, type MusicRooms, type MusicSections, type Person } from '../api.ts';
@@ -248,6 +249,7 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
   // paragraph type would otherwise restyle the shared masthead's lines.
   return <><DeskMasthead heading={heading} title="Music" sub={heading === 'Music' ? 'Your music, around the house' : heading} /><main className="mu-music">
     <header className="mu-top"><button className="mu-icon" aria-label={pane === 'browse' ? 'Back to Home' : 'Back to browse'} onClick={() => pane === 'browse' ? back('/', go) : setPane('browse')}>‹</button></header>
+    {rooms.spotify ? <section className="mu-spotify"><small>Spotify · <SpotifyStatus playing={rooms.spotify.playing} /></small><strong>{rooms.spotify.title}</strong><span>{rooms.spotify.artist}</span>{rooms.spotify.device && <span>Playing on {rooms.spotify.device}</span>}</section> : null}
     <p className="mu-feedback" role="status" aria-live="polite">{message || browse.message || ''}</p>
     {pane === 'browse' ? <>
       <label className="mu-search">⌕ <input aria-label="Search songs, artists, albums, playlists" placeholder="Songs, artists, albums, playlists" maxLength={120} value={query} onChange={e => { const value = e.currentTarget.value; setQuery(value); }} /><button onClick={() => setQuery('')}>Clear</button></label>
@@ -269,9 +271,15 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
 /** `measure`: Today records the card's height (smooth pass CONTRACT.md §3.3) for the empty card it shows while the
  *  speakers' state is withheld from a kept /api/home. */
 export function MusicHomeCard({ initial, go, measure }: { initial: { room: MusicRoom | null }; go: (path: string) => void; measure?: (el: HTMLElement | null) => void }) {
+  const [song, setSong] = useState<MusicRooms['spotify']>();
   const [room, setRoom] = useState(initial.room); const [pending, setPending] = useState(false); const sending = useRef(false); const [message, setMessage] = useState('');
-  useEffect(() => { const controller = new AbortController(); let reading = false; const poll = async () => { if (reading) return; reading = true; try { const view = await api.musicRooms(controller.signal); if (!controller.signal.aborted) { setRoom(view.rooms.find(r => r.id === view.target) ?? null); setMessage(''); } } catch (error) { if (!controller.signal.aborted) { setMessage(musicFailure('rooms', error)); setRoom(current => current ? { ...current, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' } : null); } } finally { reading = false; } }; void poll(); const timer = setInterval(poll, 2000); return () => { clearInterval(timer); controller.abort(); }; }, []);
+  useEffect(() => { const controller = new AbortController(); let reading = false; const poll = async () => { if (reading) return; reading = true; try { const view = await api.musicRooms(controller.signal); if (!controller.signal.aborted) { setSong(view.spotify); setRoom(view.rooms.find(r => r.id === view.target) ?? null); setMessage(''); } } catch (error) { if (!controller.signal.aborted) { setSong(undefined); setMessage(musicFailure('rooms', error)); setRoom(current => current ? { ...current, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' } : null); } } finally { reading = false; } }; void poll(); const timer = setInterval(poll, 2000); return () => { clearInterval(timer); controller.abort(); }; }, []);
   const control = async () => { if (sending.current || !room?.playable) return; sending.current = true; setPending(true); try { const result = await api.musicControl({ room: room.id, action: room.state === 'Playing' ? 'pause' : 'play' }); setMessage('outcome' in result && result.outcome === 'confirmed' ? 'Confirmed by the speaker.' : 'Speaker result unknown.'); } catch (error) { setMessage(musicFailure('command', error)); } finally { sending.current = false; setPending(false); } };
+  if (song && (song.playing || room?.state !== 'Playing')) return <section className="mu-home" ref={measure}>
+    <header><h2>♫ Music</h2><span>Spotify</span></header>
+    <div className="mu-text"><h3>{song.title}</h3><p>{song.artist}</p>{song.device && <p>Playing on {song.device}</p>}</div>
+    <footer><span><SpotifyStatus playing={song.playing} /></span><button onClick={() => go('/music')}>Open Music ›</button></footer>
+  </section>;
   return <section className="mu-home" ref={measure}><header><h2>♫ Music</h2>{room ? <MusicBadge state={room.state} symbol={room.symbol} /> : null}</header><div className="mu-home-row"><Art src={room?.art} title={room?.title || 'Music'} /><div className="mu-text"><h3>{room?.title || 'Your music is ready'}</h3><p>{room?.artist}</p><p className="mu-home-room" title={room?.group_names.join(', ')}>♧ {room ? `${room.name}${room.members.length > 1 ? ` + ${room.members.length - 1}` : ''}` : 'Choose a room'}</p></div><button className="mu-play" aria-label={room?.state === 'Playing' ? 'Pause' : 'Play'} disabled={pending || !room?.playable || room.state === 'TV audio'} onClick={control}><PlayIcon pending={pending} playing={room?.state === 'Playing'} /></button></div><footer><span>{message || (room ? `${room.state} at ${clock(room.position)}` : '')}</span><button onClick={() => go('/music')}>Open Music ›</button></footer></section>;
 }
 

@@ -13,6 +13,8 @@
  */
 
 import type { DB } from '../../db.ts';
+import { sharedHomeAssistant } from '../../ha.ts';
+import { homeAssistantCalendarEvent } from './home-assistant.ts';
 import {
   anyConfigured,
   feedConfig,
@@ -280,6 +282,7 @@ export function syncFeed(db: DB, feed: CalendarFeedId, at: number): Promise<Sync
 
 async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOutcome> {
   const config = feedConfig(feed);
+  if (config.homeAssistantEntity) return syncHomeAssistantFeed(db, config.homeAssistantEntity, at);
   if (!config.configured || !config.refreshToken || !config.calendarId) {
     return { feed, result: 'dormant' };
   }
@@ -328,6 +331,29 @@ async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOu
       markDisconnected(db, feed, message, at);
       return { feed, result: 'disconnected', error: message };
     }
+    markRetry(db, feed, message, at);
+    return { feed, result: 'retrying', error: message };
+  }
+}
+
+async function syncHomeAssistantFeed(db: DB, entity: string, at: number): Promise<SyncOutcome> {
+  const feed = 'family';
+  if (feedRow(db, feed)?.state === 'paused') return { feed, result: 'paused' };
+  try {
+    const client = await sharedHomeAssistant(AbortSignal.timeout(8_000));
+    if (!client) throw new Error('Set BURROW_HASS_URL and BURROW_HASS_TOKEN for the family calendar');
+    const { timeMin, timeMax } = syncWindow(at);
+    const events = await client.calendarEvents(entity, timeMin, timeMax);
+    const rows = events.map((event) => toRow(feed, homeAssistantCalendarEvent(entity, event)))
+      .filter((row): row is EventRow => row !== null);
+    if (!replaceWindow(db, feed, rows, at)) return { feed, result: 'paused' };
+    db.query("UPDATE calendar_feeds SET account_email = NULL WHERE id = ? AND state <> 'paused'").run(feed);
+    return { feed, result: 'synced', events: rows.length };
+  } catch (error) {
+    const message = error instanceof Error && (
+      error.message.startsWith('Home Assistant calendar returned') ||
+      error.message.startsWith('Set BURROW_')
+    ) ? error.message : 'The Home Assistant calendar could not be read';
     markRetry(db, feed, message, at);
     return { feed, result: 'retrying', error: message };
   }

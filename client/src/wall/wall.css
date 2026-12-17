@@ -370,6 +370,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-v { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; font-size: 26px; line-height: 1.26; font-style: italic; }
 .wall-v[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; }
 .wall-v-none { font-style: normal; color: var(--ink-2); }
+.wall-bible-recap { flex: none; margin: 4px 0 0; font-size: 20px; line-height: 1.1; color: var(--ink-2); }
 .wall-bread {
   flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding-top: 8px;
   border-top: 1.5px solid var(--surface-3);

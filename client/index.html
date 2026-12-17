@@ -3,13 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d3b39" />
+    <meta name="theme-color" content="#f5f7fa" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="The Burrow" />
-    <title>The Burrow</title>
+    <meta name="apple-mobile-web-app-title" content="Family Hub" />
+    <title>Family Hub</title>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      if (/^\/panel\/?$/.test(location.pathname) &&
+          (!window.CSS || !CSS.supports('aspect-ratio', '1 / 1'))) {
+        location.replace('/panel-legacy.html');
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

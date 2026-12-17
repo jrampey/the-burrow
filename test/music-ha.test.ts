@@ -122,6 +122,19 @@ test('Music pairs by shared device identifiers and discovers a returning Littles
   } finally { f.client.stop(); }
 });
 
+test('Music pairs an explicitly configured Music Assistant entity directly', async () => {
+  const f = houseFixture();
+  const room = f.sonos[0]!;
+  const entry = f.entities.find(entity => entity.entity_id === room)!;
+  entry.platform = 'music_assistant';
+  await f.client.start();
+  try {
+    expect((await f.client.musicPlayers()).get(room)).toBe(room);
+    await f.client.musicService(room, 'music_assistant', 'get_queue');
+    expect(f.calls.at(-1)?.body.entity_id).toBe(room);
+  } finally { f.client.stop(); }
+});
+
 test('registry refusal fails closed and the two MA services reject invalid destinations and payloads before HTTP', async () => {
   const f = houseFixture(); await f.client.start();
   try {

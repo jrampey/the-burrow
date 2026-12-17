@@ -69,7 +69,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
   const current = slides[at]!;
   const who = namesLine(current.people);
   const ready = loaded?.has(current.src) === true;
-  const photos = slides.map((slide, position) => (
+  const photos = slides.map((slide, position) => current.album && position !== at ? null : (
     <img
       key={`${slide.src}:${position}`}
       className={position === at ? 'on' : undefined}
@@ -89,7 +89,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
             className="pv-one pv-open"
             data-pensieve-open=""
             disabled={!ready}
-            aria-label={`On this day, ${current.year}, ${current.ago}. Open the day's photos.`}
+            aria-label={current.album ? `Open ${current.album}` : `On this day, ${current.year}, ${current.ago}. Open the day's photos.`}
             onClick={() => onOpen(current.src)}
           >
             {photos}
@@ -97,16 +97,16 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
           </button>
         ) : <div className="pv-one">{photos}</div>}
         <div className="pv-capside" aria-live="off">
-          <p className="pv-eyebrow">The Pensieve · on this day</p>
-          <div className="pv-yr">{current.year}</div>
+          <p className="pv-eyebrow">{current.album ? "Photos · Shuffle" : "The Pensieve · on this day"}</p>
+          <div className="pv-yr">{current.album ?? current.year}</div>
           <div className="pv-k">{current.ago}</div>
-          <div className="pv-t">{who || 'The Family'}</div>
+          <div className="pv-t">{current.album ? `${at + 1} of ${slides.length}` : who || 'The Family'}</div>
           {current.place ? <div className="pv-s">{current.place}</div> : null}
           {stale ? <div className="pv-wall-asof">{stale}</div> : null}
         </div>
       </div>
       <ul className="pv-yearrow" aria-label="Years with photos from this day">
-        {wallYears(slides).map((year) => (
+        {!current.album && wallYears(slides).map((year) => (
           <li key={year} className={year === current.year ? 'on' : undefined} aria-current={year === current.year ? 'true' : undefined}>
             {year}
           </li>

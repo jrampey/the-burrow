@@ -16,10 +16,10 @@ export const RESERVED_MIGRATIONS = {
   'calendar/002_wall_events.sql': "lane H: the wall's own events and the adding switch (F7)",
   'calendar/003_countdowns.sql': 'lane D4: countdowns (F4)',
   'pensieve/002_faces.sql': 'lane C: faces and the names a parent lists (F1)',
-  'pensieve/003_front.sql': "lane F: the Daily Burrow's night hours (F5)",
+  'pensieve/003_front.sql': "lane F: The Family Daily's night hours (F5)",
   'pensieve/004_motion.sql': "lane F: the kept Live Photo clips, if they need a table (F5)",
   'grocery/003_dinner.sql': 'lane D10: dinner (F10)',
   'owlery/004_note.sql': 'lane E: the note board (F6)',
   'tasks/004_pin_wait.sql': 'held: the PIN wait (ISC-125), until Alex decides how it behaves',
-  'tasks/005_koin.sql': 'lane G: Burrow Koin (F9)',
+  'tasks/005_koin.sql': 'lane G: Family Coins (F9)',
 } as const;

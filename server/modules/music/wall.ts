@@ -1,3 +1,4 @@
+import { spotifyDisplay } from './spotify-display.ts';
 import type { Actor } from '../../auth.ts';
 import { audit } from '../../audit.ts';
 import type { DB } from '../../db.ts';
@@ -123,7 +124,8 @@ function chosenRooms(raw: unknown): string[] {
 
 export async function musicPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method === 'GET' && ctx.subPath === '/state') {
-    return json({ ...await wallRooms(), lists: wallLists(ctx.db), home: wallHomeRoom() });
+    const [speakers, playback] = await Promise.all([wallRooms(), spotifyDisplay()]);
+    return json({ ...speakers, ...playback, lists: wallLists(ctx.db), home: wallHomeRoom() });
   }
 
   if (ctx.method === 'POST' && ctx.subPath === '/control') {

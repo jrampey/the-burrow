@@ -29,9 +29,9 @@ type Failure =
 
 export const FAILURE_WORDS: Record<Failure['what'], string> = {
   load: 'The cards did not load.',
-  answer: 'Not saved: your answer did not reach the Burrow.',
-  act: 'Not saved: that did not reach the Burrow.',
-  undo: 'Undo did not reach the Burrow.',
+  answer: 'Not saved: your answer did not reach Family Hub.',
+  act: 'Not saved: that did not reach Family Hub.',
+  undo: 'Undo did not reach Family Hub.',
 };
 
 /** Anki's Set Due Date question; the Burrow takes a whole number of days. */

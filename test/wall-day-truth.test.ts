@@ -79,8 +79,10 @@ describe('another day', () => {
     expect(html).toContain('The family photos are not on the wall');
     expect(html).toContain('data-photo-fallback');
     expect(html).not.toContain('data-photo-open');
-    // The week's verse is not a day's, and stays.
-    expect(html).toContain('For God so loved the world.');
+    // The daily reading replaces the unrelated weekly memory verse.
+    expect(html).not.toContain('For God so loved the world.');
+    expect(html).toContain('Bible Recap');
+    expect(html).toContain('Today’s Scripture');
   });
 
   test('another day: THE DAY\'s Today page and FAMILY\'s board show none of Saturday', () => {

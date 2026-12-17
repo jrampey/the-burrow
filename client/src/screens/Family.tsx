@@ -59,7 +59,7 @@ export function prayersToday(week: PrayerWeek | null, personId: string): number 
 }
 
 export function familyLine(person: FamilyPerson, people: readonly FamilyPerson[]): string {
-  if (person.role === 'admin') return 'keeper of the burrow';
+  if (person.role === 'admin') return 'keeper of Family Hub';
   const rank = people.filter((candidate) => candidate.role === 'member').indexOf(person);
   return ORDINAL[rank] ?? 'one of the kids';
 }

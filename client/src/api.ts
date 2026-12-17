@@ -2133,7 +2133,7 @@ export type PensieveWidget = {
   years: { year: number; ago: string; item: PensieveItem }[];
 };
 /** The kitchen wall: images only, each `src` a panel route for today's set. */
-export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string };
+export type PensieveSlide = { album?: string; year: number; ago: string; people: string[]; place: string | null; src: string };
 /**
  * One family member wherever the wall shows a person (run ISA wall-kit F1, ISC-10, ISC-12):
  * `names` are the first name and the nicknames a parent listed, `face` a wall route to their photo or null for the letter.
@@ -2163,6 +2163,9 @@ export type PensieveWallYearDay = { status: PensieveStatus; date: string; year: 
 
 /** Every module's home widget, keyed by module id. A missing key is a module this person cannot read. */
 export type HomeWidgets = {
+  reading?: import('../../shared/bible-recap.ts').FamilyReading | null;
+  recapHistory?: import('../../shared/bible-recap.ts').RecapEntry[];
+  household?: boolean;
   christmas?: ChristmasWidget;
   pensieve?: PensieveWidget;
   gringotts?: GringottsWidget | null;
@@ -2210,7 +2213,8 @@ export type MusicRoom = {
   volume: number; muted: boolean; shuffle: boolean; repeat: string; members: string[]; group_names: string[];
   item?: MusicItem | null;
 };
-export type MusicRooms = { rooms: MusicRoom[]; target: string | null };
+export type SpotifyDisplay = { device?: string; title: string; artist: string; playing: boolean };
+export type MusicRooms = { spotify?: SpotifyDisplay; rooms: MusicRoom[]; target: string | null };
 export type MusicBrowse = { favorites: MusicItem[]; recents: MusicItem[]; playlists: MusicItem[]; message?: string | null };
 export type MusicSections = { songs: MusicItem[]; artists: MusicItem[]; albums: MusicItem[]; playlists: MusicItem[] };
 export type MusicQueueItem = { queue_item_id: string; name: string; media_item?: { name?: string; uri?: string }; item?: MusicItem | null };
@@ -2396,7 +2400,7 @@ export type WallMusicRoom = {
   group_names: string[];
 };
 export type WallMusicList = { id: string; type: 'playlist' | 'album'; title: string; subtitle: string };
-export type WallMusicState = { connected: boolean; rooms: WallMusicRoom[]; lists: WallMusicList[]; home: string };
+export type WallMusicState = { spotify?: SpotifyDisplay; connected: boolean; rooms: WallMusicRoom[]; lists: WallMusicList[]; home: string };
 export type WallMusicAction = 'play' | 'pause' | 'next' | 'back' | 'volume';
 /** What a wall music command answers: confirmed, sent but unconfirmed, refused for a moment, or a question first. */
 export type WallMusicResult =
@@ -2958,6 +2962,7 @@ export const api = {
       body: JSON.stringify({ channel }),
     }),
   home: () => call<{ nav: NavItem[]; widgets: HomeWidgets }>('/api/home'),
+  pensieveAlbum: (signal?: AbortSignal) => call<{ slides: PensieveSlide[] }>('/api/m/pensieve/album', { signal }),
   pensieveToday: (signal?: AbortSignal) => call<PensieveToday>('/api/m/pensieve/today', { signal }),
   pensieveSearch: (query: string, signal?: AbortSignal) =>
     call<PensieveSearch>(`/api/m/pensieve/search?q=${encodeURIComponent(query)}`, { signal }),
@@ -3707,6 +3712,8 @@ export const api = {
   },
   panel: () =>
     call<{
+      reading?: import('../../shared/bible-recap.ts').FamilyReading | null;
+      recapHistory?: import('../../shared/bible-recap.ts').RecapEntry[];
       today: string;
       /** The house season; the wall follows a parent's switch on its next read. */
       season?: SeasonPayload;

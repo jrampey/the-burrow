@@ -1,0 +1,94 @@
+.house-floorplan {
+  width: min(100% - 24px, 1280px);
+  margin-inline: auto;
+  color: var(--on-ground);
+}
+
+.house-floorplan h1 {
+  margin: 0;
+  padding-block: 12px;
+  font: 700 clamp(24px, 4vw, 42px) var(--display);
+}
+
+.house-floorplan-sheet {
+  position: relative;
+  aspect-ratio: 1200 / 766;
+  background: var(--pat-glow-1);
+  border: 2px solid var(--gold);
+}
+
+.house-floorplan-sheet img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.house-floorplan button {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--pat-glow-1);
+  font: 600 16px / 1.1 var(--display);
+}
+
+.house-floorplan-sheet button {
+  position: absolute;
+  left: var(--room-x);
+  top: var(--room-y);
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 14%;
+  padding: 3px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--pat-glow-1) 90%, transparent);
+  text-wrap: balance;
+}
+
+.house-floorplan button:is([aria-pressed='true'], :focus-visible) {
+  outline: 2px solid var(--gold);
+}
+
+.house-floorplan-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 8px;
+}
+
+.house-floorplan-details p { margin: 0; }
+
+.house-floorplan-wall {
+  position: relative;
+  width: min(1380px, 100% - 32px);
+  font-size: 20px;
+}
+
+.house-floorplan-wall .house-floorplan-sheet {
+  width: min(100%, 1220px);
+  margin-inline: auto;
+}
+
+.house-floorplan-wall button {
+  min-width: 64px;
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.house-floorplan-wall .house-floorplan-details {
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.house-floorplan-card {
+  position: absolute;
+  z-index: 1;
+  inset: 75px 10px auto auto;
+}
+
+@media (max-width: 650px) {
+  .house-floorplan-sheet button { font-size: clamp(8px, 2vw, 14px); min-width: 24px; min-height: 24px; padding: 0; }
+  .house-floorplan-wall .house-floorplan-sheet button { min-width: 64px; min-height: 64px; font-size: 20px; }
+}

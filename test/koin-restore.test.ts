@@ -40,7 +40,7 @@ describe('export and restore', () => {
     expect(exportTasks(target)).toEqual(files);
   });
 
-  test('a house that never used Burrow Koin exports no Koin file, as before', () => {
+  test('a house that never used Family Coins exports no Koin file, as before', () => {
     const { app } = house();
     expect(exportTasks(app.db).map((f) => f.path)).not.toContain(KOIN_EXPORT_PATH);
   });

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Family Hub · Wall</title>
+<style>
+  :root {
+    /* Palette and type from design/tokens.css. */
+    --paper: #fff;
+    --ink: #1c2a29;
+    --ground: #f5f7fa;
+    --foil: #24334b;
+    --gold: #dbe3ee;
+    --display: -apple-system, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { background: var(--ground); color: var(--foil); font: 26px var(--display); }
+  [hidden] { display: none !important; }
+  main { position: absolute; width: 1920px; height: 1080px; padding: 38px; transform-origin: 0 0; overflow: hidden; }
+  header { height: 120px; display: flex; justify-content: space-between; align-items: center; }
+  h1 { margin: 0; font-size: 54px; }
+  h2 { margin: 0 0 18px; font-size: 34px; }
+  button { padding: 12px 24px; min-height: 64px; min-width: 64px; border: 2px solid var(--gold); background: var(--paper); color: var(--ink); font: 28px var(--display); }
+  .header-info { margin-left: auto; padding: 0 28px; text-align: right; }
+  .header-info p { margin: 4px 0; }
+  #board { display: flex; height: 800px; }
+  .column { display: flex; flex-direction: column; width: 50%; }
+  .column + .column { margin-left: 22px; }
+  article { flex: 1; min-height: 0; overflow: hidden; padding: 26px; margin-bottom: 18px; background: var(--paper); color: var(--ink); border: 2px solid var(--gold); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 7px 0; }
+  #map { text-align: center; }
+  #map img { display: block; max-width: 100%; width: auto; height: 795px; margin: 0 auto; background: var(--paper); border: 2px solid var(--gold); }
+  #status { margin: 10px 0 0; }
+article,button { border-radius: 22px; } article:first-child { background: #e4f3ff; } .column + .column article:first-child { background: #e5f6ec; }
+#recap-dates {margin-top:16px}
+#recap-dates [aria-current="date"] {background:#3064c5;color:white}
+#recap-dates button:disabled {opacity:.4}
+</style>
+<main id="stage">
+  <header>
+    <h1 id="house">Family Hub</h1>
+    <div class="header-info">
+      <p id="clock"></p>
+      <p id="weather" hidden></p>
+    </div>
+    <button type="button" id="switch" hidden>The House</button>
+  </header>
+  <section id="board" aria-label="Household dashboard">
+    <div class="column">
+      <article><h2>Calendar</h2><ul id="calendar"></ul></article>
+      <article><h2>Groceries</h2><ul id="grocery"></ul></article>
+    </div>
+    <div class="column">
+      <article><h2>Chores</h2><ul id="chores"></ul></article>
+      <article><h2>This week</h2><p id="recap" hidden></p><p id="verse"></p><button id="read-story" hidden>Read together · 90 sec</button></article>
+    </div>
+  </section>
+  <article id="reading" hidden style="position:absolute;inset:42px;top:42px;left:42px;right:42px;bottom:42px;z-index:5;font-size:30px;overflow:auto"><button onclick="document.getElementById('reading').hidden=true">Close</button><a id="kids-video" href="#" target="_blank" rel="noopener noreferrer">Watch TBR Kids ↗</a> · <a id="esv" href="#" target="_blank" rel="noopener noreferrer">ESV on Bible.com ↗</a><div id="recap-dates"><button id="earlier" aria-label="Previous day">‹</button> <button id="date0"></button> <button id="date1"></button> <button id="date2"></button> <button id="later" aria-label="Next day">›</button> <button id="return-today" hidden>Today</button></div><h2 id="reading-title"></h2><p id="story" style="white-space:pre-line"></p><strong id="question"></strong></article>
+  <section id="map" aria-label="House map" hidden><img id="drawing" alt="Floorplan of the house"></section>
+  <p id="status" role="status">Loading dashboard…</p>
+</main>
+<script>
+  (function () {
+    var daysBack = 0, lastDay;
+    var stage = document.getElementById('stage');
+    var board = document.getElementById('board');
+    var map = document.getElementById('map');
+    var toggle = document.getElementById('switch');
+    var drawing = document.getElementById('drawing');
+    var status = document.getElementById('status');
+    var clock = document.getElementById('clock');
+    var weather = document.getElementById('weather');
+    var zone = document.documentElement.getAttribute('data-tz');
+    var loaded = false;
+
+    function fit() {
+      var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.left = (window.innerWidth - 1920 * scale) / 2 + 'px';
+      stage.style.top = (window.innerHeight - 1080 * scale) / 2 + 'px';
+      stage.style.transform = 'scale(' + scale + ')';
+    }
+
+    function tick() {
+      var now = new Date();
+      try {
+        clock.textContent = now.toLocaleString(undefined, {
+          timeZone: zone || undefined, weekday: 'short', month: 'short', day: 'numeric',
+          hour: 'numeric', minute: '2-digit'
+        });
+      } catch (error) {
+        clock.textContent = now.toLocaleString();
+      }
+    }
+
+    function list(id, values, empty) {
+      var element = document.getElementById(id);
+      element.textContent = '';
+      (values.length ? values.slice(0, 6) : [empty]).forEach(function (value) {
+        var item = document.createElement('li');
+        item.textContent = value;
+        element.appendChild(item);
+      });
+    }
+
+    function render(panel) {
+      var blocks = panel.blocks || {};
+      var calendar = blocks.calendar || {};
+      var grocery = blocks.grocery || {};
+      var tasks = blocks.tasks || {};
+      var daily = panel.reading;
+      var open = document.getElementById('read-story');
+      var history = panel.recapHistory || [];
+      var reader = document.getElementById('reading');
+      function show(offset) {
+        daysBack = Math.min(10, history.length, Math.max(0, offset));
+        var entry = daysBack ? history[daysBack - 1] : null;
+        var item = entry ? entry.reading : daily;
+        var limit = Math.min(10, history.length);
+        var oldest = Math.min(limit, Math.max(2, daysBack + 1));
+        document.getElementById('return-today').hidden = oldest <= 2;
+        for (var slot = 0; slot < 3; slot++) {
+          var button = document.getElementById('date' + slot);
+          var back = oldest - slot;
+          button.hidden = back < 0;
+          if (back < 0) continue;
+          var date = new Date((back ? history[back - 1].date : limit ? history[0].date : panel.today.slice(0,10)) + 'T00:00:00Z');
+          if (!back && limit) date.setUTCDate(date.getUTCDate() + 1);
+          button.textContent = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[date.getUTCMonth()] + ' ' + date.getUTCDate() + (back ? '' : ' (Today)');
+          button.setAttribute('aria-current', daysBack === back ? 'date' : 'false');
+          button.onclick = (function (value) { return function () { show(value); }; })(back);
+        }
+        document.getElementById('earlier').disabled = daysBack === history.length || daysBack === 10;
+        document.getElementById('later').disabled = daysBack === 0;
+        document.getElementById('reading-title').textContent = (entry ? entry.date : 'Today') + ' · Day ' + (entry ? entry.day : panel.bibleRecapDay) + (item ? ' · ' + item.reference : '');
+        document.getElementById('kids-video').hidden = !item;
+        document.getElementById('esv').hidden = !item;
+        document.getElementById('story').textContent = item ? ['Scripture · ' + item.verse + ' (ESV)\n' + item.scripture, 'Observation\n' + item.observation, 'Application\n' + item.application, 'Prayer\n' + item.prayer].join('\n\n') : 'Preparing this reading';
+        document.getElementById('question').textContent = item ? item.question : '';
+        if (item) {
+          document.getElementById('kids-video').href = item.video;
+          document.getElementById('esv').href = item.verseUrl;
+        }
+      }
+      if (lastDay !== panel.bibleRecapDay) daysBack = 0;
+      lastDay = panel.bibleRecapDay;
+      show(daysBack);
+      open.hidden = !daily && !history.length;
+      open.onclick = function () { show(0); reader.hidden = false; reader.scrollTop = 0; };
+      document.getElementById('earlier').onclick = function () { show(daysBack + 1); };
+      document.getElementById('later').onclick = function () { show(daysBack - 1); };
+      document.getElementById('return-today').onclick = function () { show(0); };
+      var recap = document.getElementById('recap');
+      recap.hidden = typeof panel.bibleRecapDay !== 'number';
+      recap.textContent = recap.hidden ? '' : 'Bible Recap · Day ' + panel.bibleRecapDay;
+      document.getElementById('house').textContent = (panel.branding || {}).houseName || 'Family Hub';
+      zone = panel.tz || zone;
+      tick();
+      var reading = ((blocks.map || {}).weather || {}).now;
+      weather.hidden = !reading || reading.stale || typeof reading.temperature !== 'number';
+      weather.textContent = weather.hidden ? '' : Math.round(reading.temperature) + (reading.unit || '°') +
+        (reading.condition ? ' · ' + reading.condition.replace(/-/g, ' ') : '');
+      list('calendar', (calendar.events || []).filter(function (event) {
+        return !calendar.date || !event.days || event.days.indexOf(calendar.date) !== -1;
+      }).map(function (event) {
+        return (event.start_label ? event.start_label + ' · ' : '') + event.title;
+      }), 'Nothing on the calendar today');
+      var needs = grocery.needs || 0;
+      var shopping = [needs + (needs === 1 ? ' item needed' : ' items needed')];
+      var dinner = (grocery.dinner || []).filter(function (meal) { return meal.day === calendar.date; })[0];
+      if (dinner) shopping.push('Dinner · ' + dinner.dish);
+      list('grocery', shopping, '');
+      list('chores', (tasks.lists || []).map(function (person) {
+        var count = (person.items || []).length;
+        return person.name + ' · ' + count + (count === 1 ? ' chore' : ' chores');
+      }), 'No chores listed');
+      document.getElementById('verse').textContent = daily ? daily.reference + ' · ' + daily.idea : 'Preparing today’s reading';
+      loaded = true;
+      status.textContent = 'Compatibility view · read-only';
+    }
+
+    function unavailable() {
+      weather.hidden = true;
+      status.textContent = loaded ? 'Showing the last update · trying to reconnect' : 'Dashboard unavailable · check Wi-Fi';
+    }
+
+    function refresh() {
+      var request = new XMLHttpRequest();
+      request.open('GET', '/api/panel');
+      request.timeout = 8000;
+      request.onload = function () {
+        if (request.status !== 200) { unavailable(); return; }
+        try { render(JSON.parse(request.responseText)); } catch (error) { unavailable(); }
+      };
+      request.onerror = request.ontimeout = unavailable;
+      request.send();
+    }
+
+    drawing.onload = function () { toggle.hidden = false; };
+    drawing.src = '/map/house-floorplan-legacy.svg';
+    toggle.onclick = function () {
+      board.hidden = map.hidden;
+      map.hidden = !map.hidden;
+      toggle.textContent = map.hidden ? 'The House' : 'Home';
+    };
+    window.addEventListener('resize', fit);
+    fit();
+    tick();
+    refresh();
+    window.setInterval(tick, 15000);
+    window.setInterval(refresh, 60000);
+  }());
+</script>
+</html>

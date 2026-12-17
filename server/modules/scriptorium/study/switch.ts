@@ -377,7 +377,7 @@ function resolveMembers(db: DB, members: MembersFile): Map<string, string[]> {
         const row = db
           .query<{ id: string; disabled_at: string | null }, [string]>('SELECT id, disabled_at FROM users WHERE username = ?')
           .get(u);
-        if (!row) throw new SwitchRefused('members', `${deck.name}: the Burrow has nobody called ${u}`);
+        if (!row) throw new SwitchRefused('members', `${deck.name}: Family Hub has nobody called ${u}`);
         if (row.disabled_at) throw new SwitchRefused('members', `${deck.name}: ${u} is turned off`);
         return row.id;
       }),
@@ -429,8 +429,8 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
   const members = resolveMembers(db, input.members);
   const familyOld = oldDeckId(db, 'family-verses');
   const recitationOld = oldDeckId(db, 'recitation');
-  if (!familyOld) throw new SwitchRefused('old_record', 'the Burrow has no Family Verses deck to bring in');
-  if (!recitationOld) throw new SwitchRefused('old_record', 'the Burrow has no Recitation deck to bring in');
+  if (!familyOld) throw new SwitchRefused('old_record', 'Family Hub has no Family Verses deck to bring in');
+  if (!recitationOld) throw new SwitchRefused('old_record', 'Family Hub has no Recitation deck to bring in');
   if (input.dormantFolders.length === 0) {
     throw new SwitchRefused('dormant', 'name the dormant October collection folders, so the switch can prove it left them alone (ISC-109)');
   }

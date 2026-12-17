@@ -1,3 +1,4 @@
+import { AskHousehold } from './AskHousehold.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -27,6 +28,9 @@ import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { ZoneHome } from './ZoneMode.tsx';
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
+import { houseDay } from '../wall/home/header.ts';
+import { FamilyRecap } from '../FamilyRecap.tsx';
+import { planDay as recapDay } from '../../../shared/bible-recap.ts';
 
 type Props = { me: Person; go: (href: string) => void };
 
@@ -68,11 +72,12 @@ export function Home({ me, go }: Props) {
   return (
     <div className={`home${young ? ' home-young' : ''}`} data-home-young={young ? 'true' : 'false'}>
       <div className="home-top touch-only">
-        <p className="home-wordmark">The <b>Burrow</b></p>
+        <p className="home-wordmark">Family Hub</p>
       </div>
 
       <header className="home-greet">
         <p className="home-date">{homeDateLine(now)}</p>
+        <FamilyRecap reading={widgets?.reading} history={widgets?.recapHistory} day={recapDay(houseDay(now))} />
         <h1 className="home-hello">{greeting(now)}, {me.name}.</h1>
         {birthday ? (
           <p className="home-now"><Icon name="cake" />{birthday}</p>
@@ -97,6 +102,7 @@ export function Home({ me, go }: Props) {
                 {homeFailed ? <p>{NOT_SURE}</p> : null}
               </section>
             ) : null}
+            {widgets.household && me.role !== 'guest' ? <AskHousehold key={me.id} /> : null}
             <HomeHouse
               calendar={widgets.calendar ?? null}
               pensieve={widgets.pensieve}
