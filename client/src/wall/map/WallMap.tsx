@@ -24,7 +24,7 @@ import { mapSpellVerb } from '../../screens/Map.tsx';
 import { MAP_HOUSE_BOX } from '../../screens/map-house.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
 import { WallMapFloor } from './WallMapFloor.tsx';
-import { hasHouseFloorplan, HouseFloorplan } from '../../map/HouseFloorplan.tsx';
+import { HouseFloorplan } from '../../map/HouseFloorplan.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
 import './wall-map.css';
@@ -441,11 +441,11 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
 }
 
 export function WallMap(props: WallMapProps) {
-  if (hasHouseFloorplan) {
+  if (props.state.housePlan) {
     return (
-      <HouseFloorplan
+      <HouseFloorplan plan={props.state.housePlan}
         wall
-        devices={props.state.devices}
+        devices={props.state.devices} alexa={props.state.alexa}
         busy={props.busy}
         problem={props.refusalLine || props.lostLine}
         onDevice={(device) => {

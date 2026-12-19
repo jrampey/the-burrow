@@ -18,6 +18,11 @@ export const NOTE_INKS = [
   { id: 'red', label: 'Red', token: '--kit-note-red' },
   { id: 'green', label: 'Green', token: '--kit-note-green' },
   { id: 'gold', label: 'Gold', token: '--kit-note-gold' },
+  { id: 'orange', label: 'Orange', token: '--kit-note-orange' },
+  { id: 'pink', label: 'Pink', token: '--kit-note-pink' },
+  { id: 'violet', label: 'Violet', token: '--kit-note-violet' },
+  { id: 'teal', label: 'Teal', token: '--kit-note-teal' },
+  { id: 'brown', label: 'Brown', token: '--kit-note-brown' },
 ] as const;
 export type NoteInkId = (typeof NOTE_INKS)[number]['id'];
 /** A pen: one of the inks, or the eraser, which rubs out the ink drawn before it. */

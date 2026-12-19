@@ -38,7 +38,7 @@ import {
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
-import { hasHouseFloorplan, HouseFloorplan } from '../map/HouseFloorplan.tsx';
+import { HouseFloorplan } from '../map/HouseFloorplan.tsx';
 import {
   MAP_HOUSE_BOX,
   houseCanvasStyle,
@@ -2057,7 +2057,7 @@ export function MapPresentation({
       'map-screen',
       still ? 'map-still' : '',
     ].filter(Boolean).join(' ')}>
-      {!hasHouseFloorplan && <header className="map-masthead">
+      {!state.housePlan && <header className="map-masthead">
         <p className="map-presents">
           Messrs. Moony · Wormtail · Padfoot · Prongs{' '}
           <br />
@@ -2070,9 +2070,9 @@ export function MapPresentation({
         {stickerSpots?.masthead}
       </header>}
 
-      {hasHouseFloorplan ? (
-        <HouseFloorplan
-          devices={state.devices}
+      {state.housePlan ? (
+        <HouseFloorplan plan={state.housePlan}
+          devices={state.devices} alexa={state.alexa}
           busy={busyDevices}
           titleId={titleId}
           onDevice={(device) => {
@@ -2129,7 +2129,7 @@ export function MapPresentation({
         </div>
         {stickerSpots?.legend}
       </div>}
-      {!hasHouseFloorplan && unfold ? <div
+      {!state.housePlan && unfold ? <div
         className="map-unfold"
         aria-hidden="true"
         onAnimationEnd={(event) => {

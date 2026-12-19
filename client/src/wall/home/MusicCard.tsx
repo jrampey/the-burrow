@@ -1,3 +1,4 @@
+import {Glyph} from '../../Glyph.tsx';
 import { SpotifyStatus } from '../../SpotifyStatus.tsx';
 import { useEffect, useState } from 'react';
 import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
@@ -6,10 +7,10 @@ import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './m
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
 
-const BACK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z" /></svg>;
-const NEXT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z" /></svg>;
-const PAUSE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z" /></svg>;
-const PLAY = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" /></svg>;
+const BACK = <Glyph name="back"/>;
+const NEXT = <Glyph name="next"/>;
+const PAUSE = <Glyph name="pause"/>;
+const PLAY = <Glyph name="play"/>;
 
 /**
  * MUSIC on the home board. Pass 2 (run ISA burrow-wall-command-center F5):

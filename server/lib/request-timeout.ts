@@ -12,10 +12,12 @@ export const PROBE_DEADLINE_MS = 10_000;
  * process cleanup and the local commit. Other routes keep Bun's default.
  */
 export function requestTimeoutSeconds(method: string, pathname: string, listener: 'burrow' | 'anki' = 'burrow'): number | null {
+  if(pathname==='/api/admin/household')return 110;
   if (listener === 'anki') return 75;
   if (method === 'GET' && ['/api/m/scriptorium/anki/open', '/api/m/scriptorium/anki/status'].some(path => matchPath(path, pathname))) return 75;
   // Dinner awaits HA's bounded bootstrap and then its bounded service POST
   // (up to eight seconds each); keep the reply alive until acceptance/refusal.
+  if(method==='GET' && pathname.startsWith('/api/panel/reading/'))return 75;
   if (method === 'POST' && pathname.startsWith('/api/m/map/')
     && matchPath('/dinner', pathname.slice('/api/m/map'.length))) return 20;
   // The wall's music runs the same commands (run ISA burrow-wall-command-center F5), so it keeps the same allowance.

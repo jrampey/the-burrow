@@ -46,7 +46,7 @@ const server = createServer(async (req,res) => {
     const token = await response.json();
     if (!response.ok || !token.refresh_token || !scope.split(' ').every(s=>token.scope?.split(' ').includes(s))) throw Error();
     const save = spawnSync('docker',['compose','exec','-T','burrow','bun','-e',
-      'import { writeFileSync, renameSync } from "node:fs"; const p="/app/var/spotify-display.json";writeFileSync(p+".tmp",await Bun.stdin.text(),{mode:0o600});renameSync(p+".tmp",p)'],
+      'import {settings} from "./server/settings-store.ts";settings().put("spotify",JSON.parse(await Bun.stdin.text()))'],
       {input:JSON.stringify({client_id,refresh_token:token.refresh_token,deviceAccess:true}),timeout:15000});
     if (save.status !== 0) throw Error();
     res.end('Spotify connected to Family Hub. You can close this window.');

@@ -1,48 +1,34 @@
-# The Burrow · Open-Source Family Command Center
+# Family Hub
 
-**Own your family calendar, chore board, reward currency, moving-photo newspaper, and home dashboard—without a locked-down screen, a monthly subscription, or a cloud account.**
+## Fresh Docker installation
 
-Built for **Video 577 ("We Beat Skylight Calendar")**, **The Burrow** is a local-first family portal (`/`) and 1920×1080 kitchen wall dashboard (`/panel`) powered by **Bun + TypeScript + React + SQLite**.
+Clone the repository and run these commands from its root.
 
-- **Run it anywhere**: starts in 30 seconds with `bun start` or `docker compose up -d` on any laptop, Mac Mini, Windows/Linux PC, Synology/Unraid NAS, Proxmox VM, or Raspberry Pi.
-- **Put it on any screen**: open `/panel` on an old iPad on the kitchen counter, an Android tablet, any web browser, a TV, or a 27-inch touchscreen monitor on the wall. Open `/` on parents' phones and laptops.
-- **Use whatever tools you want**: works **100% standalone out of the box** with zero `.env` keys required (using built-in demo providers and local SQLite; demo mode is on by default when integrations are unconfigured, and setting `BURROW_DEMO_MODE=off` disables all sample demo data immediately). If you happen to run Google Calendar, Home Assistant, Immich, or Music Assistant, each one connects independently—or you can paste a prompt from [`PROMPTS.md`](PROMPTS.md) into Claude Code, Codex, or Cursor to swap in whatever tools you actually own.
-
-![The Burrow 1920x1080 Kitchen Wall Home Board](docs/screenshots/wall-home.png)
-
----
-
-## Quickstart (30 Seconds · Zero API Keys Required)
-
-### Option A: Run with Bun (Mac, Linux, Windows, Pi)
-
-```bash
-git clone https://github.com/theNetworkChuck/the-burrow.git
-cd the-burrow
-
-bun install
-bun run seed     # Creates var/burrow.sqlite with demo family accounts & wall PINs 1111-4444
-bun run build    # Builds the Vite React client into client/dist
-bun start        # Listening on http://localhost:7780
+```sh
+docker compose up -d --build burrow
+docker compose exec burrow cat /app/var/initial-credentials.txt
 ```
 
-### Option B: Run with Docker Compose (Any Docker Host or NAS)
+1. On the Docker host, open [Settings](http://127.0.0.1:7780/admin#settings) and sign in as the generated administrator. Save the password securely and remove the generated credentials file after delivery. Add household accounts under **People**. A fresh container starts with one administrator and no demo sign-ins.
+2. In **Household**, set your name, time zone (for example `America/New_York`), and reading audience. Save the form. Stored keys and tokens stay hidden. Use **Clear stored value** to remove one.
+3. Connect Skylight using your email and password. If your account has several calendars, select one and reconnect. Only the resulting session is stored. The Skylight dashboard reads calendars, lists, tasks, rewards, meals, recipes and photos. Disable the Skylight dashboard to use standalone providers.
+4. For Spotify, register the exact redirect shown in Settings (locally `http://127.0.0.1:7780/admin`), enter your app's public client ID, then authorize. No client secret is needed.
+5. Configure Home Assistant, weather, speakers and other integrations as needed. Use JSON objects for the speaker and Alexa mappings, for example `{"Kitchen":"kitchen"}` for Alexa areas. Upload an optional floor plan and its room layout under **Floor plan**.
+6. When prompted, run `docker compose restart burrow`. Reload the [wall](http://127.0.0.1:7780/panel). Point other household displays at the Docker host on port 7780.
 
-```bash
-git clone https://github.com/theNetworkChuck/the-burrow.git
-cd the-burrow
+For a remote Docker host, use an SSH port forward to the host's loopback port or configure a trusted HTTPS reverse proxy. Open Settings over that secure connection before signing in. The wall is designed for a trusted private network. Keep it off the public internet. Network bindings, proxy trust, allowed hosts, host mounts, and storage paths remain deployment settings. The default local account settings screen accepts administrator sessions only over loopback or trusted HTTPS.
 
-docker compose up -d
-```
+The optional reading services can be started with `docker compose --profile reading up -d`. Configure their internal URLs in Settings as `http://recap-voice:8080/read` and `http://recap-ai:11434`. The AI service needs the model configured in `server/family-reading.ts`. Mounted local albums require a read-only mount at `/photos/shared`.
 
-The container automatically seeds `/app/var/burrow.sqlite` (persisted in the `burrow-data` Docker volume, or on your host at `./var` if you run `mkdir -p var` and use a bind mount) on first boot. To customize your family roster in Docker without rebuilding the image, copy or write your custom roster to `/app/var/family.local.json` inside the persistent `burrow-data` volume (for example: `docker compose cp data/family.local.json burrow:/app/var/family.local.json && docker compose exec burrow bun run reset-family --yes`), or set `BURROW_FAMILY_CONFIG`.
+### Data and upgrades
 
-### Open Your Screens
+Keep the **burrow-data** volume across upgrades. It contains the family database, encrypted `household.sqlite`, its private `.household-key`, and local media. Back up the whole stopped volume securely. The key is required to restore connections. A person with access to both the volume and key can decrypt settings. Normal family exports omit these connections. Never commit a volume, private floor plan, local override, or credentials file.
 
-- **Kitchen Wall Dashboard (1920×1080, login-free on LAN)**: [`http://localhost:7780/panel`](http://localhost:7780/panel)
-- **Family Portal (Phone & Desktop)**: [`http://localhost:7780/`](http://localhost:7780/) (initial parent sign-in credentials are written to `var/initial-credentials.txt` on first seed, or in Docker via `docker compose exec burrow cat /app/var/initial-credentials.txt`; kids' demo wall PINs are `1111`, `2222`, `3333`, `4444`).
+On first start the settings store imports supported environment values, household branding and existing Skylight and Spotify sessions from the volume. Later starts use the database, including explicit disconnections. Existing database users are preserved. For an upgrade, keep the original Compose project name, data volume, and provider environment for the first launch. Verify connections, then retire the old credential sources securely. Legacy files are retained for rollback. Do not run reset-family or remove the volume to update settings. Use `docker compose up -d --build burrow` to upgrade.
 
----
+## Standalone development
+
+For a local demo with sample accounts, run `bun install`, `bun run seed`, `bun run build` and `bun start`. The following reference covers the standalone modules. With Skylight enabled, the shared wall uses its read-only data for the corresponding features.
 
 ## What Ships in the Starter (The 8 Core Modules)
 

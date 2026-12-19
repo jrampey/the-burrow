@@ -69,3 +69,9 @@ client/src/map/house.local/
 .claude/
 
 docker-compose.override.yml
+
+**/.household-key
+**/.skylight-session*
+**/spotify-display.json*
+**/initial-credentials.txt
+**/house.local/

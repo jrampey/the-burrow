@@ -32,12 +32,34 @@
   ul { list-style: none; margin: 0; padding: 0; }
   li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 7px 0; }
   #map { text-align: center; }
-  #map img { display: block; max-width: 100%; width: auto; height: 795px; margin: 0 auto; background: var(--paper); border: 2px solid var(--gold); }
+  #map img { display: block; max-width: 100%; width: auto; height: 795px; margin: 0 auto; background: var(--paper); border: 1px solid var(--gold); border-radius: 26px; padding: 16px; }
   #status { margin: 10px 0 0; }
 article,button { border-radius: 22px; } article:first-child { background: #e4f3ff; } .column + .column article:first-child { background: #e5f6ec; }
 #recap-dates {margin-top:16px}
 #recap-dates [aria-current="date"] {background:#3064c5;color:white}
 #recap-dates button:disabled {opacity:.4}
+#legacy-tabs,#legacy-note,#legacy-music {display:none}
+.desk {padding-left:202px}
+.desk #legacy-tabs {position:absolute;top:30px;left:12px;width:174px;display:flex;flex-direction:column;height:1000px}
+#legacy-tabs button {flex:1;border:none;margin:4px;font-size:25px;padding:6px}
+#legacy-tabs button[aria-pressed=true] {background:var(--gold)}
+.desk #board {position:relative;display:block;height:836px}
+.desk #board .column {display:block;margin:0}
+.desk #board .column article {display:none}
+.desk #board .column:first-child article:first-child,.desk #board .column:nth-child(2) article:last-child,.desk #legacy-music,.desk #legacy-note {display:block;position:absolute;width:49.5%;height:565px;top:0;background:var(--paper)}
+.desk #legacy-note {right:0}
+.desk #legacy-note canvas {width:100%;height:400px}
+.desk #board .column:nth-child(2) article:last-child,.desk #legacy-music {top:580px;height:252px}
+.desk #board .column:nth-child(2) article:last-child {right:0}
+.desk #board p {margin:8px 0}
+.desk #legacy-page {height:830px;overflow:auto}
+#legacy-page div {background:var(--ground);padding:20px;margin-bottom:10px;border-radius:16px}
+#legacy-page p {white-space:pre-wrap;margin:6px 0}
+#legacy-page img {width:19%;height:200px;margin:4px;object-fit:cover;border-radius:14px}
+.desk #legacy-music {width:33%}
+#legacy-preview {position:absolute;top:580px;left:34%;width:15.5%;height:252px;overflow:hidden;padding:0}
+#legacy-preview img {display:block;width:100%;height:100%;object-fit:cover}
+#legacy-preview b {position:absolute;bottom:0;left:0;right:0;background:var(--paper);padding:7px}
 </style>
 <main id="stage">
   <header>
@@ -46,7 +68,7 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       <p id="clock"></p>
       <p id="weather" hidden></p>
     </div>
-    <button type="button" id="switch" hidden>The House</button>
+    <span role="status" id="wall-fullscreen-note"></span><button type="button" id="wall-fullscreen" aria-pressed="false">Full screen</button> <button type="button" id="switch" hidden>The House</button>
   </header>
   <section id="board" aria-label="Household dashboard">
     <div class="column">
@@ -55,10 +77,10 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
     </div>
     <div class="column">
       <article><h2>Chores</h2><ul id="chores"></ul></article>
-      <article><h2>This week</h2><p id="recap" hidden></p><p id="verse"></p><button id="read-story" hidden>Read together · 90 sec</button></article>
+      <article><h2>Bible</h2><p id="recap" hidden></p><p id="verse"></p><button id="read-story" hidden>Read with the family · 90 sec</button></article>
     </div>
   </section>
-  <article id="reading" hidden style="position:absolute;inset:42px;top:42px;left:42px;right:42px;bottom:42px;z-index:5;font-size:30px;overflow:auto"><button onclick="document.getElementById('reading').hidden=true">Close</button><a id="kids-video" href="#" target="_blank" rel="noopener noreferrer">Watch TBR Kids ↗</a> · <a id="esv" href="#" target="_blank" rel="noopener noreferrer">ESV on Bible.com ↗</a><div id="recap-dates"><button id="earlier" aria-label="Previous day">‹</button> <button id="date0"></button> <button id="date1"></button> <button id="date2"></button> <button id="later" aria-label="Next day">›</button> <button id="return-today" hidden>Today</button></div><h2 id="reading-title"></h2><p id="story" style="white-space:pre-line"></p><strong id="question"></strong></article>
+  <article id="reading" hidden style="position:absolute;inset:42px;top:42px;left:42px;right:42px;bottom:42px;z-index:5;font-size:30px;overflow:auto"><button onclick="document.getElementById('read-aloud').pause(); document.getElementById('reading').hidden=true">Close</button><a id="kids-video" href="#" target="_blank" rel="noopener noreferrer">Watch TBR Kids ↗</a> · <a id="esv" href="#" target="_blank" rel="noopener noreferrer">ESV on Bible.com ↗</a><div id="recap-dates"><button id="earlier" aria-label="Previous day">‹</button> <button id="date0"></button> <button id="date1"></button> <button id="date2"></button> <button id="later" aria-label="Next day">›</button> <button id="return-today" hidden>Today</button></div><audio controls id="read-aloud" preload="none"></audio><h2 id="reading-title"></h2><p id="story" style="white-space:pre-line"></p><strong id="question"></strong></article>
   <section id="map" aria-label="House map" hidden><img id="drawing" alt="Floorplan of the house"></section>
   <p id="status" role="status">Loading dashboard…</p>
 </main>
@@ -105,8 +127,146 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       });
     }
 
+    var skySlides=[], skyIndex=0;
+    var photos=document.createElement('button');
+    photos.textContent='Photos';
+    photos.hidden=true;
+    document.querySelector('header').appendChild(photos);
+    var viewer=document.createElement('button');
+    viewer.hidden=true;
+    viewer.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:10;background-position:center;background-size:contain;background-repeat:no-repeat';
+    viewer.setAttribute('aria-label','Close photos');
+    document.body.appendChild(viewer);
+    var cancelPair, mainImage;
+    viewer.style.padding='0';
+    viewer.style.border='0';
+    viewer.style.overflow='hidden';
+    function advance(){
+      if(!skySlides.length){ viewer.hidden=true;return; }
+      skyIndex=(skyIndex+1)%skySlides.length;
+      if(cancelPair)cancelPair();
+      viewer.textContent='';
+      var img=mainImage=document.createElement('img');
+      img.style.cssText='width:100%;height:100%;object-fit:contain;vertical-align:top';
+      viewer.appendChild(img);
+      img.onload=function(){
+        if(img!==mainImage || !window.wallPortraitPartner)return;
+        var others=skySlides.slice(skyIndex+1).concat(skySlides.slice(0,skyIndex));
+        cancelPair=window.wallPortraitPartner(img,others.map(function(s){return s.src;}),function(src){
+          img.style.width='50%';
+          img.style.objectPosition='right center';
+          var partner=img.cloneNode(false);
+          partner.style.objectPosition='left center';
+          partner.src=src;
+          viewer.appendChild(partner);
+        });
+      };
+      img.src=skySlides[skyIndex].src;
+    }
+    photos.onclick=function(){advance();viewer.hidden=false;};
+    var lastAction=Date.now();
+    function activeWall(){lastAction=Date.now();}
+    ['touchstart','touchmove','mousemove','mousedown','keydown','wheel','visibilitychange'].forEach(function(name){document.addEventListener(name,activeWall,true);});
+    viewer.onclick=function(){viewer.hidden=true;activeWall();};
+    window.setInterval(function(){
+      if(!document.hidden && viewer.hidden && skySlides.length && Date.now()-lastAction>=60000)photos.click();
+    },1000);
+    window.setInterval(function(){if(!viewer.hidden)advance();},30000);
+    var current='Home', snapshot;
+    var rail=document.createElement('nav');
+    rail.id='legacy-tabs';
+    var pane=document.createElement('article');
+    pane.id='legacy-page'; pane.hidden=true;
+    stage.appendChild(rail);stage.appendChild(pane);
+    var calendarBox=document.getElementById('calendar').parentNode;
+    var noteBox=document.createElement('article');
+    noteBox.id='legacy-note';
+    noteBox.innerHTML='<h2>Whiteboard</h2><canvas width="1296" height="792"></canvas><p>Shared dashboard notes</p>';
+    var music=document.createElement('article');
+    music.id='legacy-music';
+    music.innerHTML='<h2>Music</h2><p>Spotify</p>';
+    board.appendChild(noteBox);board.appendChild(music);
+    var tile=document.createElement('button'),preview=document.createElement('img');
+    tile.id='legacy-preview';tile.hidden=true;preview.alt='';
+    tile.appendChild(preview);
+    var caption=document.createElement('b');caption.textContent='Photos ⤢';tile.appendChild(caption);
+    board.appendChild(tile);
+    tile.onclick=function(){
+      for(var i=0;i<skySlides.length;i++)if(skySlides[i].src===preview.getAttribute('src')){
+        skyIndex=i-1;photos.click();return;
+      }
+    };
+    var previewIndex=0;
+    function rotatePreview(){
+      if(document.hidden||board.hidden||!viewer.hidden||!skySlides.length)return;
+      previewIndex=(previewIndex+1)%skySlides.length;
+      preview.src=skySlides[previewIndex].src;
+    }
+    window.setInterval(rotatePreview,15000);
+    function renderDesk(){
+      if(!snapshot)return;
+      var home=current==='Home', data=snapshot.skylight;
+      if(!data)return;
+      stage.classList.add('desk');
+      board.hidden=!home;pane.hidden=home;map.hidden=true;
+      toggle.textContent='The House';
+      Array.prototype.forEach.call(rail.children,function(b){b.setAttribute('aria-pressed',String(b.textContent===current));});
+      if(home){
+        var ink=snapshot.owlery && snapshot.owlery.note && snapshot.owlery.note.ink;
+        var canvas=noteBox.querySelector('canvas'), ctx=canvas.getContext('2d');
+        ctx.clearRect(0,0,1296,792);
+        (ink?ink.strokes:[]).forEach(function(line){
+          ctx.globalCompositeOperation=line.c==='erase'?'destination-out':'source-over';
+          ctx.strokeStyle=line.c;ctx.lineCap='round';ctx.lineJoin='round';
+          ctx.lineWidth=(line.c==='erase'?[0,28,56,104]:[0,5,10,20])[line.w];
+          ctx.beginPath();
+          line.p.forEach(function(p,i){if(!i)ctx.moveTo(p[0]*1.296,p[1]*.792);ctx.lineTo(p[0]*1.296+.01,p[1]*.792);});
+          ctx.stroke();
+        });
+        var request=new XMLHttpRequest();
+        request.open('GET','/api/panel/m/music/state');
+        request.onload=function(){
+          if(request.status!==200)return;
+          var song=JSON.parse(request.responseText).spotify;
+          if(song)music.querySelector('p').textContent=[song.title,song.artist,song.device].filter(Boolean).join(' · ');
+        };
+        request.send();
+        return;
+      }
+      pane.textContent='';
+      var heading=document.createElement('h2');heading.textContent=current;pane.appendChild(heading);
+      if(current==='Photos'){
+        skySlides.slice(0,40).forEach(function(s,i){
+          var thumb=document.createElement('img');thumb.src=s.src;thumb.alt='Photo '+(i+1);
+          thumb.onclick=function(){skyIndex=i-1;photos.click();};
+          pane.appendChild(thumb);
+        });
+        if(!skySlides.length)pane.appendChild(document.createTextNode('No photos available'));
+        return;
+      }
+      var rows=data.rows[current]||[];
+      if(!rows.length)pane.appendChild(document.createTextNode('No '+current.toLowerCase()+' in this view'));
+      rows.forEach(function(row){
+        var box=document.createElement('div');
+        if(current==='Calendar' && (row.endsAt?row.endsAt<=Date.now():row.end<data.date))box.style.opacity='.52';
+        if(row.colors && row.colors[0])box.style.borderLeft='10px solid '+row.colors[0];
+        var title=document.createElement('strong');title.textContent=(row.done?'✓ ':'')+(row.emoji?row.emoji+' ':'')+row.title;
+        box.appendChild(title);
+        var detail=document.createElement('p');detail.textContent=row.detail;box.appendChild(detail);pane.appendChild(box);
+      });
+    }
+    ['Home','Calendar','Lists','Tasks','Rewards','Meals','Recipes','Photos'].forEach(function(name){
+      var b=document.createElement('button');b.textContent=name;
+      b.onclick=function(){current=name;pane.scrollTop=0;renderDesk();};rail.appendChild(b);
+    });
     function render(panel) {
       var blocks = panel.blocks || {};
+      var plan = blocks.map && blocks.map.housePlan;
+      if (plan && plan.drawing && drawing.getAttribute('src') !== plan.drawing) {
+        drawing.src = plan.drawing;
+        drawing.alt = plan.title + ' · ' + plan.rooms.map(function(r){return r.label;}).join(', ');
+      }
+      if (!plan) { toggle.hidden = true; drawing.removeAttribute('src'); }
       var calendar = blocks.calendar || {};
       var grocery = blocks.grocery || {};
       var tasks = blocks.tasks || {};
@@ -118,6 +278,10 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
         daysBack = Math.min(10, history.length, Math.max(0, offset));
         var entry = daysBack ? history[daysBack - 1] : null;
         var item = entry ? entry.reading : daily;
+        var player=document.getElementById('read-aloud');
+        player.hidden=!item;
+        var src='/api/panel/reading/'+(entry?entry.day:panel.bibleRecapDay);
+        if(player.getAttribute('src')!==src){ player.pause(); player.src=src; }
         var limit = Math.min(10, history.length);
         var oldest = Math.min(limit, Math.max(2, daysBack + 1));
         document.getElementById('return-today').hidden = oldest <= 2;
@@ -179,6 +343,46 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       document.getElementById('verse').textContent = daily ? daily.reference + ' · ' + daily.idea : 'Preparing today’s reading';
       loaded = true;
       status.textContent = 'Compatibility view · read-only';
+      if (blocks.skylight) {
+        var sky=blocks.skylight; snapshot=blocks;
+        skySlides=(blocks.pensieve||{}).slides || [];
+        for(var n=skySlides.length-1;n>0;n--){
+          var k=Math.floor(Math.random()*(n+1)),tmp=skySlides[n];skySlides[n]=skySlides[k];skySlides[k]=tmp;
+        }
+        photos.hidden=!skySlides.length;
+        tile.hidden=photos.hidden;
+        if(!skySlides.some(function(s){return s.src===preview.getAttribute('src');}))rotatePreview();
+        if(photos.hidden)viewer.hidden=true;
+        status.textContent='Skylight · '+sky.status;
+        function lines(key) { return sky.rows[key].map(function(r){return (r.done?'✓ ':'')+r.title+' · '+r.detail;}); }
+        function show(id,values) {
+          list(id,values,'No items');
+          var element=document.getElementById(id);
+          element.parentNode.style.overflowY='auto';
+          values.slice(6).forEach(function(v){var li=document.createElement('li'); li.textContent=v; element.appendChild(li);});
+        }
+        document.getElementById('grocery').previousElementSibling.textContent='Lists';
+        document.getElementById('chores').previousElementSibling.textContent='Tasks & rewards';
+        show('calendar',lines('Calendar'));
+        sky.rows.Calendar.forEach(function(row,i){
+          var li=document.getElementById('calendar').children[i];
+          if(li && (row.endsAt?row.endsAt<=Date.now():row.end<sky.date))li.style.opacity='.52';
+          if(!li || !row.colors || !row.colors.length)return;
+          li.style.paddingLeft='24px';
+          li.style.position='relative';
+          row.colors.forEach(function(color,j){
+            var stripe=document.createElement('span');
+            stripe.style.cssText='position:absolute;left:0;width:10px';
+            stripe.style.backgroundColor=color;
+            stripe.style.height=(100/row.colors.length)+'%';
+            stripe.style.top=(100*j/row.colors.length)+'%';
+            li.appendChild(stripe);
+          });
+        });
+        show('grocery',lines('Lists'));
+        show('chores',lines('Tasks').concat(lines('Rewards')));
+        if(map.hidden)renderDesk();
+      }
     }
 
     function unavailable() {
@@ -199,8 +403,12 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
     }
 
     drawing.onload = function () { toggle.hidden = false; };
-    drawing.src = '/map/house-floorplan-legacy.svg';
+
     toggle.onclick = function () {
+      if(snapshot && snapshot.skylight){
+        if(!map.hidden){current='Home';renderDesk();return;}
+        board.hidden=true;pane.hidden=true;map.hidden=false;toggle.textContent='Home';return;
+      }
       board.hidden = map.hidden;
       map.hidden = !map.hidden;
       toggle.textContent = map.hidden ? 'The House' : 'Home';
@@ -213,4 +421,7 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
     window.setInterval(refresh, 60000);
   }());
 </script>
+<script defer src="/wall-pair.js"></script>
+<script defer src="/wall-fullscreen.js"></script>
+  <script defer src="/wall-keep-awake.js"></script>
 </html>

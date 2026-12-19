@@ -37,14 +37,14 @@ describe('the board on the stage: its controls, its words, and nothing drawn ove
     return renderToStaticMarkup(createElement(WallNote, { panel, reload: async () => {}, onHome: () => {}, board: r.board }));
   };
 
-  test('Close, Undo and Clear in the bar; five named inks, three widths and the eraser in their panel; the pen in hand said in words', () => {
+  test('Close, Undo and Clear in the bar; ten named inks, three widths and the eraser in their panel; the pen in hand said in words', () => {
     const page = html([line('lineAAAA1')]);
     expect(page).toContain('data-wall-home=""');
     expect(page).toContain('<span>CLOSE</span>');
     expect(page).toMatch(/data-note-undo=""><svg[^]*?<b>UNDO<\/b><small>the last line<\/small>/);
     expect(page).toMatch(/data-note-clear=""><svg[^]*?<b>CLEAR<\/b><small>undo for 10 seconds<\/small>/);
     for (const ink of NOTE_INKS) expect(page).toContain(`<b>${ink.label}</b>`);
-    expect([...page.matchAll(/data-note-pen="(\w+)"/g)].map((m) => m[1])).toEqual(['black', 'blue', 'red', 'green', 'gold', 'erase']);
+    expect([...page.matchAll(/data-note-pen="(\w+)"/g)].map((m) => m[1])).toEqual(['black', 'blue', 'red', 'green', 'gold', 'orange', 'pink', 'violet', 'teal', 'brown', 'erase']);
     expect([...page.matchAll(/data-note-width="(\d)"[^>]*>[^]*?<b>(\w+)<\/b>/g)].map((m) => m[2])).toEqual(['Fine', 'Medium', 'Bold']);
     // Blue and medium in hand: pressed, a tick, and the words "in hand", never colour alone.
     expect(page).toMatch(/data-note-pen="blue" aria-pressed="true"[^]*?<b>Blue<\/b><small>in hand<\/small>[^]*?wall-note-mark-tick/);
@@ -116,7 +116,7 @@ describe('the board on the stage: its controls, its words, and nothing drawn ove
     expect((424 - 2 * 24 - 2 * 12) / 3).toBeGreaterThanOrEqual(64);
     expect(px(rule('.wall-note-unclear'), 'min-height')).toBeGreaterThanOrEqual(64);
     expect(source('client/src/wall/wall-views.css')).toMatch(/\.wall-home-btn \{[^}]*min-width: 232px/);
-    // The pens' panel holds its five pens, three widths, the eraser and the saving line inside 880 px.
+    // The pens' panel holds its ten pens in five rows, three widths, the eraser and the saving line inside 880 px.
     const panel = 22 * 2 + 25 * 2 + (5 * 76 + 4 * 10) + 100 + (86 + 6) + 70 + 10 * 5;
     expect(panel).toBeLessThanOrEqual(px(body, 'height'));
   });

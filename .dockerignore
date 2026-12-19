@@ -11,3 +11,13 @@ client/dist
 *.log
 *.sqlite*
 data/family.local.json
+
+**/house.local
+**/*.local.*
+**/.skylight-session*
+**/spotify-display.json*
+**/.household-key
+**/initial-credentials.txt
+docker-compose.override.*
+*.pem
+*.key

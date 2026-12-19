@@ -1,3 +1,5 @@
+import {household} from './household.ts';
+import { skySource, skyBlocks, skyEnabled, skyImage } from './skylight.ts';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { ankiMark } from './modules/scriptorium/anki-state.ts';
 import { studySwitched } from './modules/scriptorium/study/state.ts';
@@ -370,22 +372,49 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   }
 
   // ── the ambient wall panel: no login, by design (ISC-12) ──
+  if (path.startsWith('/api/panel/reading/') && req.method==='GET') {
+    const voice=process.env.RECAP_VOICE;
+    const date=dayOf(Date.now(),houseTimeZone());
+    const id=path.slice('/api/panel/reading/'.length);
+    const reading=[readingFor(planDay(date)),...recapHistory(date).map(item=>item.reading)]
+      .find(r=>r && String(r.day)===id);
+    if(!voice || !reading) throw notFound();
+    const text=['Bible Recap. Day '+reading.day+'.',reading.reference+'.','Scripture.',reading.scripture,
+      'Observation.',reading.observation,'Application.',reading.application,'Prayer.',reading.prayer,
+      'A question for the family.',reading.question].join('\n').replaceAll('&',' and ');
+    const audio=await fetch(voice,{method:'POST',body:text,redirect:'error',signal:AbortSignal.timeout(60000)});
+    if(!audio.ok) return new Response(null,{status:503});
+    const bytes=await audio.arrayBuffer();
+    const headers={'content-type':'audio/wav','accept-ranges':'bytes','cache-control':'private, max-age=600'};
+    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range')||'');
+    if(!range)return new Response(bytes,{headers});
+    const start=Number(range[1]),end=Math.min(bytes.byteLength-1,Number(range[2]||bytes.byteLength-1));
+    if(start>end)return new Response(null,{status:416,headers:{'content-range':'bytes */'+bytes.byteLength}});
+    return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,'content-range':'bytes '+start+'-'+end+'/'+bytes.byteLength}});
+  }
   if (path === '/api/panel' && req.method === 'GET') {
     const today = new Date();
     const blocks: Record<string, unknown> = {};
     for (const m of MODULES) {
-      if (m.panel) blocks[m.id] = await m.panel({ db, userId: '', today, ip });
+      if (!skySource(m.id) && m.panel) blocks[m.id] = await m.panel({ db, userId: '', today, ip });
     }
+    if (skyEnabled()) Object.assign(blocks,skyBlocks());
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
     const tz = houseTimeZone();
     const recapDay = planDay(dayOf(today.getTime(), tz));
-    return json({ today: today.toISOString(), tz, bibleRecapDay: recapDay, reading: readingFor(recapDay), recapHistory: recapHistory(dayOf(today.getTime(), tz)), season, branding: readBranding(), blocks });
+    return json({ today: today.toISOString(), tz, recapNames:process.env.RECAP_NAMES, bibleRecapDay: recapDay, reading: readingFor(recapDay), recapHistory: recapHistory(dayOf(today.getTime(), tz)), season, branding: readBranding(), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
     const rest = path.slice('/api/panel/m/'.length);
     const modId = rest.split('/')[0]!;
+    if (skySource(modId)) {
+      if (req.method==='GET' && rest==='tasks/zone-mode') return json({active:false,session:null,last:null,can_control:false});
+      const photo = /^pensieve\/album\/([a-f0-9]{64})$/.exec(rest);
+      if (req.method === 'GET' && photo) return skyImage(photo[1]);
+      throw forbidden('Use Skylight for changes');
+    }
     const mod = MODULES.find((m) => m.id === modId);
     if (!mod?.panelApi) throw notFound('no such panel module');
     let subPath = '/' + rest.slice(modId.length).replace(/^\//, '');
@@ -397,7 +426,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
         raw && typeof raw === 'object' && Array.isArray((raw as { strokes?: unknown }).strokes)
           ? ((raw as { strokes: Record<string, unknown>[] }).strokes[0] ?? raw)
           : raw;
-      const validColors = ['black', 'blue', 'red', 'green', 'gold', 'erase'];
+      const validColors = ['black', 'blue', 'red', 'green', 'gold', 'orange', 'pink', 'violet', 'teal', 'brown', 'erase'];
       const validWidths = [1, 2, 3];
       const stroke =
         first &&
@@ -464,14 +493,14 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     return response;
   }
 
-  if (path === '/api/household/search' && req.method === 'GET') {
+  if (path === '/api/wildfern/search' && req.method === 'GET') {
     requireScope(actor, 'core:read');
     if (actor.kind !== 'user' || actor.user.role === 'guest') throw forbidden('family access required');
-    if (process.env.BURROW_NOTES_ENABLED !== '1') throw notFound();
+    if (!process.env.NOTES_URL) throw notFound();
     const q = url.searchParams.get('q')?.trim();
     if (!q || q.length > 400) throw badRequest('Enter a question of up to 400 characters.');
     try {
-      const target = new URL('/search', 'http://household-notes:8080');
+      const target = new URL('/search', process.env.NOTES_URL);
       target.searchParams.set('q', q);
       const response = await fetch(target, { signal: AbortSignal.timeout(65000) });
       if (response.ok) return json(await response.json());
@@ -494,15 +523,15 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const today = new Date();
     const seenAs = actor.kind === 'user' && actor.via !== undefined;
     const widgets: Record<string, unknown> = {};
-    if (process.env.BURROW_NOTES_ENABLED === '1' && actor.kind === 'user' && actor.user.role !== 'guest') widgets.household = true;
-    if (actor.kind === 'user' && actor.user.role !== 'guest') {
+    if (process.env.NOTES_URL && actor.kind === 'user' && actor.user.role !== 'guest') widgets.wildfern = true;
+    if (widgets.wildfern) {
       const date = dayOf(today.getTime(), houseTimeZone());
       widgets.reading = readingFor(planDay(date));
       widgets.recapHistory = recapHistory(date);
     }
     for (const m of MODULES) {
       if (m.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, m.id)) continue;
-      if (hasScope(actor, `${m.id}:read`)) {
+      if (!skySource(m.id) && hasScope(actor, `${m.id}:read`)) {
         widgets[m.id] = await m.widget(seenAs ? { db, userId, today, seenAs } : { db, userId, today });
       }
     }
@@ -620,12 +649,20 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   if (path.startsWith('/api/admin/')) {
     requireScope(actor, 'core:read');
     if (!isAdmin(actor)) throw forbidden("the keeper's desk is for grown-ups");
+    if(path==='/api/admin/household'){
+      if(actor.kind!=='user'||actor.via||!sessionIdFor(req)||req.headers.has('authorization'))throw forbidden('Use your own administrator login.');
+      if(!secure&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw forbidden('Open Settings over HTTPS or on the Docker host at http://127.0.0.1:7780/admin#settings.');
+      if(req.method!=='GET'&&req.method!=='POST')throw notFound();
+      if(req.method==='POST'&&!req.headers.get('origin'))throw forbidden('Use the settings screen.');
+      return json(await household(req.method==='POST'?await body<Record<string,unknown>>():{}),{headers:{'Cache-Control':'no-store'}});
+    }
     return json(await handleAdmin(db, actor, req, url, body));
   }
 
   // ── module routes, mounted at /api/m/<id> ──
   if (path.startsWith('/api/m/')) {
     const rest = path.slice('/api/m/'.length);
+    if (skySource(rest.split('/')[0])) throw forbidden('Managed in Skylight');
     const modId = rest.split('/')[0]!;
     const mod = MODULES.find((m) => m.id === modId);
     if (!mod) throw notFound('no such module');
@@ -711,7 +748,7 @@ export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => 
   const rawHtml = ext === '.html' ? stampTheme(readFileSync(target, 'utf8'), theme()) : null;
   const body =
     rawHtml !== null
-      ? rawHtml.replace(/<html\b[^>]*>/i, (tag) =>
+      ? (skyEnabled() ? rawHtml.replace('<html ', '<html data-skylight="1" ') : rawHtml).replace(/<html\b[^>]*>/i, (tag) =>
           /\sdata-tz="[^"]*"/i.test(tag)
             ? tag.replace(/\sdata-tz="[^"]*"/i, ` data-tz="${houseTimeZone()}"`)
             : tag.replace(/>$/, ` data-tz="${houseTimeZone()}">`),

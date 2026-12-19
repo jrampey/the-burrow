@@ -1,4 +1,5 @@
-import { AskHousehold } from './AskHousehold.tsx';
+import { SkyPage, skyMode } from '../Skylight.tsx';
+import { AskWildfern } from './AskWildfern.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -94,6 +95,7 @@ export function Home({ me, go }: Props) {
             <HomeKeepers items={plan.keepers} go={go} />
           </div>
           <div className="home-right">
+            {skyMode() && me.role !== 'guest' && <SkyPage path="/calendar" />}
             {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle="Tasks" hideZones={zoneCountdown} /> : null}
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
@@ -102,7 +104,7 @@ export function Home({ me, go }: Props) {
                 {homeFailed ? <p>{NOT_SURE}</p> : null}
               </section>
             ) : null}
-            {widgets.household && me.role !== 'guest' ? <AskHousehold key={me.id} /> : null}
+            {widgets.wildfern && me.role !== 'guest' ? <AskWildfern key={me.id} /> : null}
             <HomeHouse
               calendar={widgets.calendar ?? null}
               pensieve={widgets.pensieve}

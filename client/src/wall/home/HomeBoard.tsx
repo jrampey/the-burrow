@@ -1,3 +1,4 @@
+import {Desk} from './Desk.tsx';
 import type { ReactNode } from 'react';
 import type { WallDoor, WallPanel } from '../contract.ts';
 import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
@@ -40,7 +41,6 @@ export function HomeBoard({
   onMemories,
   onNote,
   under = false,
-  pat,
   places = wallPlacesOn(),
 }: {
   panel: WallPanel | null;
@@ -55,7 +55,7 @@ export function HomeBoard({
   onNote?: () => void;
   /** True while the memories viewer covers the board: it stays mounted, hidden and inert. */
   under?: boolean;
-  pat: ReactNode;
+  pat?: ReactNode;
   /** The places that are on: every lane's switch, unless a test names them. */
   places?: readonly WallPlaceId[];
 }) {
@@ -63,6 +63,11 @@ export function HomeBoard({
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
   const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
+  if(panel && blocks?.skylight) return <WallPlacesShown.Provider value={shown}>
+    <Desk data={blocks.skylight} panel={panel} now={now} lost={lost} weather={blocks.map?.weather} places={shown}
+      music={{map:blocks.map,busy:music.busy,problem:music.problem,onMedia:music.onMedia}}
+      onDoor={onDoor} note={()=>onNote?.()} open={onMemories} under={under}/>
+  </WallPlacesShown.Provider>;
   return (
     <WallPlacesShown.Provider value={shown}>
     <div className="wall-home" inert={under}>
@@ -74,7 +79,7 @@ export function HomeBoard({
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
       <FamilyRecap wall key={day} day={planDay(day)} reading={panel?.reading} history={panel?.recapHistory} />
-      <Dock onDoor={onDoor} pat={pat} />
+      <Dock onDoor={onDoor} />
     </div>
     </WallPlacesShown.Provider>
   );

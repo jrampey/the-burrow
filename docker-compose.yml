@@ -1,7 +1,6 @@
 services:
   burrow:
     build: .
-    container_name: the-burrow
     user: "${UID:-1000}:${GID:-1000}"
     ports:
       - "7780:7780"
@@ -11,19 +10,27 @@ services:
       # run `mkdir -p var` first (so Docker does not create a root-owned directory on Linux), then use:
       # - ./var:/app/var
     environment:
-      BURROW_NOTES_ENABLED: ${BURROW_NOTES_ENABLED:-0}
-      RECAP_AI: 'http://recap-ai:11434'
+      BURROW_DEMO_MODE: ${BURROW_DEMO_MODE:-off}
+      RECAP_VOICE: ${RECAP_VOICE:-}
+      RECAP_AI: ${RECAP_AI:-}
       BURROW_TZ: ${BURROW_TZ:-America/Chicago}
       BURROW_WALL_NETS: ${BURROW_WALL_NETS:-127.0.0.1,::1,private}
-    # Optional: copy .env.example to .env when connecting live integrations.
-    # Works out of the box with zero .env file (in-memory demo mode).
+    # Existing provider values are imported once into household.sqlite.
     env_file:
       - path: .env
         required: false
     restart: unless-stopped
 
 
+  recap-voice:
+    profiles: [reading]
+    build: ./recap-voice
+    restart: unless-stopped
+    mem_limit: 650m
+    cpus: 1.5
+
   recap-ai:
+    profiles: [reading]
     image: ollama/ollama:latest
     environment:
       OLLAMA_NO_CLOUD: "1"

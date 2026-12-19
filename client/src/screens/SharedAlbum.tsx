@@ -1,3 +1,4 @@
+import { PhotoPair } from '../PhotoPair.tsx';
 import { useEffect, useState } from 'react';
 import { api, type PensieveSlide } from '../api.ts';
 import { pensieveSrc } from '../pensieve.ts';
@@ -31,10 +32,10 @@ export function AlbumViewer({ slides, opened, onClose }: {
   }, [paused, count, index]);
   const src = pensieveSrc(current?.src);
   if (!src || !current) return null;
-  return <section className="hub-album" role={onClose ? 'dialog' : 'region'} aria-label={current.album}>
+  return <section className="fern-album" role={onClose ? 'dialog' : 'region'} aria-label={current.album}>
     <header><strong>{current.album}</strong><span>{at + 1} of {count}</span>
       {onClose && <button onClick={onClose}>Close</button>}</header>
-    <img key={src} src={src} alt={current.album + ' · photo ' + (at + 1)} />
+    <PhotoPair key={src} at={at} slides={slides} />
     <footer>
       <button onClick={() => setIndex((at + count - 1) % count)}>Previous</button>
       <button onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>

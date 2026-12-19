@@ -1,0 +1,10 @@
+.house-settings {max-width:960px;margin:auto;color:var(--ink);font:500 17px/1.45 var(--body)}
+.house-settings fieldset {border:0;padding:0;min-width:0}
+.house-settings details {background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 22px;margin:12px 0}
+.house-settings summary {cursor:pointer;font:600 22px var(--body);padding:8px 0}
+.house-settings label {display:block;margin:10px 0}
+.house-settings input:not([type=checkbox]),.house-settings select,.house-settings textarea {display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--surface-2);font:inherit}
+.house-settings button {border:1px solid var(--line);background:var(--fern-blue);color:var(--accent-ink);border-radius:26px;padding:12px 20px;min-height:48px;margin:6px 8px 6px 0;cursor:pointer;font:600 16px var(--body)}
+.house-settings button:disabled {opacity:.55}
+.house-settings [role=status]:not(:empty) {position:sticky;top:0;z-index:1;padding:12px;background:var(--surface-2);border-radius:14px}
+.setting-fields {display:grid;gap:0 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}

@@ -1,3 +1,5 @@
+import {PortalIdle} from './PortalIdle.tsx';
+import { SkyPage, skyMode } from './Skylight.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -393,7 +395,7 @@ export function App() {
   }
 
   if (path === '/panel') return <Panel />;
-  if (path === '/panel/tasks') return <TasksWall />;
+  if (path === '/panel/tasks') return skyMode() ? <><PortalIdle/><SkyPage path={path} /></> : <TasksWall />;
 
   if (me === undefined) {
     return <div className="app"><div className="weave" /></div>;
@@ -418,7 +420,9 @@ export function App() {
   const routed = (door ? (
     <RemembrallRouter me={me} path={door.path} search={door.search} go={go} />
   ) : null) ?? (
-    path === '/family' ? (
+    skyMode() && me.role !== 'guest' && /^\/(calendar|tasks|grocery|pensieve)(\/|$)/.test(path) ? (
+      <SkyPage key={path} path={path} />
+    ) : path === '/family' ? (
       <Family me={me} go={go} seenAs={!!impersonating} />
     ) : familySlug ? (
       <Profile me={me} slug={familySlug} go={go} />
@@ -504,6 +508,7 @@ export function App() {
         </aside>
 
         <div className="main perch-clearance" ref={regionRef}><Fragment key={screenKey}>{screen}</Fragment></div>
+        {skyMode() && me.role!=='guest' && <PortalIdle/>}
         <PageMark visit={currentVisit()} />
       </div>
 

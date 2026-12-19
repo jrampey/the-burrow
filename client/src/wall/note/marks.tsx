@@ -10,9 +10,9 @@ export type NoteMarkKind = 'close' | 'undo' | 'clear' | 'pen' | 'eraser' | 'tick
 
 const PATHS: Record<NoteMarkKind, ReactElement> = {
   close: <path d="M13 13l22 22M35 13L13 35" />,
-  undo: <><path d="M18 14L9 23l9 9" /><path d="M10 23h18a10 10 0 0 1 0 20h-6" /></>,
-  clear: <><path d="M12 6h18l8 8v28H12z" /><path d="M30 6v8h8M17 33c3-6 6 2 9-3s5-1 6 1" /></>,
-  pen: <><path className="wall-note-pen-body" d="M10 30l26-14 5 6-26 14z" /><path d="M10 30l-6 7 9-1M28 20l5 6" /></>,
+  undo: <path d="M18 10 6 22l12 12M6 22h22q14 0 14 16" />,
+  clear: <path d="M8 12h32M18 12V6h12v6M12 12l2 30h20l2-30M20 20v14m8-14v14" />,
+  pen: <><path className="wall-note-pen-body" d="M8 30 32 6l10 10-24 24Z" /><path d="M8 30 6 42l12-2M26 12l10 10" /></>,
   eraser: <><path className="wall-note-eraser-body" d="M8 30l18-18 12 12-18 18H14z" /><path d="M17 21l12 12M10 44h28" /></>,
   tick: <><circle cx="24" cy="24" r="18" /><path d="M15 24l6 6 12-13" /></>,
   saved: <path d="M10 25l9 9 19-20" />,

@@ -1,0 +1,6 @@
+.ask-wildfern { background:var(--surface); color:var(--ink); border:1px solid var(--line-soft); border-radius:8px; padding:clamp(16px,3vw,28px); }
+.ask-wildfern h2, .ask-wildfern h3, .ask-wildfern p { margin:0 0 8px; }
+.ask-wildfern input { display:block; width:100%; box-sizing:border-box; padding:10px; margin:8px 0 12px; font:inherit; }
+.ask-wildfern button { border:0; border-radius:4px; padding:10px 16px; background:var(--accent); color:var(--on-bg); font:inherit; }
+.ask-wildfern article { margin-top:16px; border-top:1px solid var(--line-soft); padding-top:12px; }
+.ask-wildfern small { color:var(--ink-2); }

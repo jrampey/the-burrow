@@ -1,3 +1,4 @@
+import {floorPlan} from '../../household.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from '../../audit.ts';
@@ -756,6 +757,8 @@ function state(
   return {
     floors,
     roomArt: ROOM_ART,
+    housePlan:floorPlan(),
+    ...(process.env.WALL_ALEXA_ROOMS ? {alexa:client?.alexaRoomDevices?.() ?? []} : {}),
     devices: entities.map((entity) => mapDevice(
       entity,
       client?.getState(entity.entity_id),

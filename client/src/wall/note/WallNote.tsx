@@ -1,9 +1,10 @@
+import {Glyph} from '../../Glyph.tsx';
 /**
  * The family's note board, full screen (run ISA wall-kit F6,
  * ISC-52 to ISC-58, ISC-115, ISC-116; approved mockup beats-4-note): lane E's.
  *
  * The shell's `note` view, opened from the note on the home board
- * (NoteSlip.tsx). A finger writes on the sheet in one of five inks, each named
+ * (NoteSlip.tsx). A finger writes on the sheet in one of ten inks, each named
  * on its pen, at one of three widths, or rubs ink out with the eraser. Close,
  * Undo and Clear sit in the bar and the pens in their own panel, all outside
  * the sheet, so nothing drawn can cover a control (ISC-58).
@@ -67,6 +68,7 @@ import './wall-note.css';
 export const READY: boolean = true;
 
 export type WallNoteProps = {
+  compact?:boolean;
   panel: WallPanel;
   /** Read /api/panel again now; resolves once the shell holds the answer. */
   reload: () => Promise<void>;
@@ -80,7 +82,7 @@ export type WallNoteProps = {
   kit?: KitLists;
 };
 
-export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: WallNoteProps) {
+export function WallNote({ compact, panel, onHome, board: given, use: givenUse, kit }: WallNoteProps) {
   const board = given ?? wallNoteBoard();
   const use = givenUse ?? wallNoteUse();
   const state = useSyncExternalStore(board.subscribe, board.state, board.state);
@@ -114,7 +116,11 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   // The house's note as the panel carries it, and a fresh read on opening.
   const panelNote = panel.blocks.owlery?.note;
   useEffect(() => { board.adopt(panelNote); }, [board, panelNote]);
-  useEffect(() => { void board.refresh(); }, [board]);
+  useEffect(() => {
+    void board.refresh();
+    const id=window.setInterval(()=>{ if(pad.pointer()===null && !board.state().owed) void board.refresh(); },60000);
+    return ()=>window.clearInterval(id);
+  },[board,pad]);
 
   // ISC-116: the board holds the wall while it is being written on.
   const holding = noteHolds({ fingerDown, lastLineAt, now: Date.now(), offered: state.cleared !== null, owed: state.owed });
@@ -239,6 +245,26 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   const saving = savingWords(state);
   const empty = state.strokes.length === 0 && !fingerDown;
   const choose = (next: NotePen) => setPen(next);
+  if (compact) return <section className="fd-board" data-wall-note="">
+    <div className="fd-tools">
+      <strong><Glyph name="pen"/>Whiteboard</strong><small role="status">{noRoom&&!empty?'Board full':saving.saved?'Shared on dashboard':saving.line}</small>
+      <button type="button" aria-label="Undo" disabled={!undo.can} onClick={()=>board.undo()}><Glyph name="undo"/></button>
+      <button type="button" aria-label="Clear" disabled={!clear.can} onClick={()=>board.clear()}><Glyph name="clear"/></button>
+      <button type="button" aria-label="Expand whiteboard" onClick={onHome}><Glyph name="expand"/></button>
+    </div>
+    <div className="wall-note-pad" data-note-pad="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={lost}>
+      <canvas ref={canvasRef} className="wall-note-ink" aria-label="Shared dashboard whiteboard"/>
+      {empty && <span>{state.cleared?'Board cleared · Undo to restore':'Draw here to leave a family note'}</span>}
+    </div>
+    <div className="fd-pens">
+      {NOTE_INKS.map(ink=><button type="button" key={ink.id} aria-label={ink.label} aria-pressed={pen===ink.id}
+        onClick={()=>choose(ink.id)}><i style={{background:'var('+ink.token+')'}}/></button>)}
+      <button type="button" aria-label="Change stroke width" onClick={()=>setWidth(width===1?2:width===2?3:1)}><i style={{width:width*6+4,height:width*6+4}}/></button>
+      <button type="button" aria-label="Eraser" aria-pressed={pen===NOTE_ERASER} onClick={()=>choose(NOTE_ERASER)}><Glyph name="eraser"/></button>
+
+    </div>
+  </section>;
+
 
   return (
     <div className="wall-note" data-wall-note="">

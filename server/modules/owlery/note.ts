@@ -40,7 +40,7 @@ import type { ExportFile, PanelApiCtx, Route } from '../../module.ts';
 import { inkPoints } from './ink.ts';
 
 /** The note's inks, each told apart by its name as well as its colour (ISC-53). */
-export const NOTE_INKS = ['black', 'blue', 'red', 'green', 'gold'] as const;
+export const NOTE_INKS = ['black', 'blue', 'red', 'green', 'gold', 'orange', 'pink', 'violet', 'teal', 'brown'] as const;
 /** The eraser's stroke: it rubs out the ink drawn before it. */
 export const NOTE_ERASER = 'erase';
 /** Fine, medium and bold. */

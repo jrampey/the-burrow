@@ -1,9 +1,9 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import {settings} from '../../settings-store.ts';
 
 type Credentials = { client_id: string; refresh_token: string; deviceAccess?: boolean };
 type Track = { name?: string; artists?: { name?: string }[]; type?: string };
 type Playback = { title: string; artist: string; playing: boolean; device?: string };
-const file = '/app/var/spotify-display.json';
+
 const player = 'https://api.spotify.com/v1/me/player/';
 
 function track(item: Track | undefined, playing: boolean): Playback | undefined {
@@ -71,13 +71,20 @@ export function makeSpotifyDisplay(load: () => Credentials | undefined, save: (c
   };
 }
 
-export const spotifyDisplay = makeSpotifyDisplay(() => {
-  if (process.env.NODE_ENV !== 'production') return;
-  try {
-    const data = JSON.parse(readFileSync(file, 'utf8'));
-    if (data.client_id && data.refresh_token) return { client_id: String(data.client_id), refresh_token: String(data.refresh_token), deviceAccess: data.deviceAccess === true };
-  } catch { /* Not connected yet. */ }
-}, credentials => {
-  writeFileSync(file + '.new', JSON.stringify(credentials), { mode: 0o600 });
-  renameSync(file + '.new', file);
-});
+let account:Credentials|undefined;
+let playback:ReturnType<typeof makeSpotifyDisplay>|undefined;
+export async function spotifyDisplay(){
+  if(process.env.NODE_ENV==='test')return {};
+  const current=settings().get<Credentials>('spotify');
+  if(!current){account=undefined;playback=undefined;return {};}
+  if(!playback||current.refresh_token!==account?.refresh_token||current.client_id!==account?.client_id){
+    account=current;
+    let expected=current;
+    playback=makeSpotifyDisplay(()=>expected,next=>{
+      if(settings().get<Credentials>('spotify')?.refresh_token!==expected.refresh_token)return;
+      settings().put('spotify',next);
+      expected=account=next;
+    });
+  }
+  return playback();
+}

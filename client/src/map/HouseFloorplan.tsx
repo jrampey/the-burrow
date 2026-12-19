@@ -11,23 +11,20 @@ type Room = {
   y: number;
 };
 
-type HousePlan = { title: string; rooms: Room[] };
-
-const plans = import.meta.env?.MODE ? import.meta.glob<HousePlan>('./house.local/plan.json', {
-  eager: true, import: 'default',
-}) : {};
-const drawings = import.meta.env?.MODE ? import.meta.glob<string>('./house.local/floor.svg', {
-  eager: true, query: '?url', import: 'default',
-}) : {};
-
-const plan = plans['./house.local/plan.json'];
-const drawing = drawings['./house.local/floor.svg'];
-export const hasHouseFloorplan = Boolean(plan && drawing);
+export type HousePlan = { title: string; rooms: Room[]; drawing:string };
+function roomTone(id:string) {
+  if (['garage','entry','patio','porch'].includes(id)) return 'mint';
+  if (['kids-1','kids-2','master','sitting'].includes(id)) return 'lilac';
+  if (['butler-pantry','pantry','kitchen','dining','living'].includes(id)) return 'peach';
+  return 'blue';
+}
 
 export function HouseFloorplan({
-  wall = false, devices, busy, onDevice, problem, titleId, children,
+  plan,wall = false, alexa = [], devices, busy, onDevice, problem, titleId, children,
 }: {
+  plan?:HousePlan;
   wall?: boolean;
+  alexa?: {room:string;name:string}[];
   devices: readonly MapDevice[];
   busy?: ReadonlySet<string>;
   onDevice: (device: MapDevice) => void;
@@ -36,17 +33,20 @@ export function HouseFloorplan({
   children?: ReactNode;
 }) {
   const [selected, setSelected] = useState<Room | null>(null);
-  if (!plan || !drawing) return null;
+  if (!plan?.drawing) return null;
+  const assigned = alexa.filter(d=>d.room===selected?.id);
+  const count = (id:string)=>alexa.filter(d=>d.room===id).length;
   const roomDevices = selected ? devices.filter((device) => device.room === selected.id) : [];
 
   return (
     <section className={`house-floorplan${wall ? ' house-floorplan-wall' : ''}`} aria-label="House map">
-      <h1 id={titleId}>{plan.title}</h1>
+      <div className="house-plan-surface">
+      <div className="house-plan-heading"><h1 id={titleId}>{plan.title}</h1><span>Floor plan</span></div>
       <div className="house-floorplan-sheet">
-        <img src={drawing} alt="" draggable={false} />
+        <img src={plan.drawing} alt="" draggable={false} />
         {plan.rooms.map((room) => (
           <button
-            key={room.id}
+            key={room.id} data-room={room.id} data-tone={roomTone(room.id)}
             type="button"
             style={{ '--room-x': `${room.x}%`, '--room-y': `${room.y}%` } as CSSProperties}
             aria-pressed={selected?.id === room.id}
@@ -56,10 +56,22 @@ export function HouseFloorplan({
           </button>
         ))}
       </div>
-      <div className="house-floorplan-details">
-        <p aria-live="polite">{problem || (selected
-          ? roomDevices.length ? selected.label : `${selected.label} · No devices connected`
-          : 'Select a room.')}</p>
+      </div>
+      <aside className="house-room-panel" aria-label="Rooms">
+        <h2>Rooms <span>{plan.rooms.length}</span></h2>
+        <div className="house-room-list">
+          {plan.rooms.map(room=><button type="button" key={room.id} data-tone={roomTone(room.id)}
+            aria-pressed={selected?.id===room.id} onClick={()=>setSelected(room)}>
+            <i aria-hidden="true"/>{room.label}
+            {!!count(room.id) && <span className="house-alexa-count" aria-label={count(room.id)+' Alexa devices'}>{count(room.id)}</span>}
+          </button>)}
+        </div>
+      <div className="house-floorplan-details" key={selected?.id}>
+        {problem && <p role="status">{problem}</p>}
+        <p aria-live="polite">{(selected
+          ? roomDevices.length || assigned.length ? selected.label : `${selected.label} · No devices connected`
+          : 'Select a room to see its devices.')}</p>
+        {!!assigned.length && <ul className="house-alexa-list" aria-label="Alexa devices">{assigned.map((device,i)=><li key={i}>{device.name}</li>)}</ul>}
         {roomDevices.map((device) => {
           const actionable = ['light', 'switch', 'media', 'camera'].includes(device.kind);
           const label = `${device.display_name} · ${device.state}`;
@@ -68,6 +80,7 @@ export function HouseFloorplan({
             : <span key={device.entity_id}>{label}</span>;
         })}
       </div>
+      </aside>
       {children}
     </section>
   );

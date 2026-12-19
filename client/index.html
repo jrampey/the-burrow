@@ -13,9 +13,12 @@
     <script>
       if (/^\/panel\/?$/.test(location.pathname) &&
           (!window.CSS || !CSS.supports('aspect-ratio', '1 / 1'))) {
-        location.replace('/panel-legacy.html');
+        location.replace('/panel-legacy.html' + location.search);
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <script defer src="/wall-pair.js"></script>
+<script defer src="/wall-fullscreen.js"></script>
+  <script defer src="/wall-keep-awake.js"></script>
+</body>
 </html>

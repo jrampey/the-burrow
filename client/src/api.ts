@@ -743,6 +743,8 @@ export type MapMappingPatch = {
   drive_by?: MapRemoteDriveBy;
 };
 export type MapLiveState = {
+  housePlan?:import('./map/HouseFloorplan.tsx').HousePlan;
+  alexa?: {room:string;name:string}[];
   floors: {
     floor: 1 | 2;
     rooms: MapRoom[];
@@ -2144,6 +2146,7 @@ export type WallPerson = { id: string; name: string; names: string[]; face: stri
  * and which of today's slides move, each with its wall-only motion route.
  */
 export type PensieveFront = { rest: { from: string; to: string }; live: { src: string; motion: string; slide?: PensieveSlide }[] };
+export type SkyData = {date?:string;status:string; rows:Record<'Calendar'|'Tasks'|'Rewards'|'Lists'|'Meals'|'Recipes', {category?:string;people?:string[]; endsAt?:number; end?:string;person?:string; owner?:string; emoji?:string; points?:number; balance?:number; date?:string; time?:string; pool?:boolean; avatar?:string;title:string;detail:string;done?:boolean;colors?:string[]}[]>};
 export type PensievePanelBlock = {
   status: PensieveStatus;
   asOf: string | null;
@@ -2165,7 +2168,7 @@ export type PensieveWallYearDay = { status: PensieveStatus; date: string; year: 
 export type HomeWidgets = {
   reading?: import('../../shared/bible-recap.ts').FamilyReading | null;
   recapHistory?: import('../../shared/bible-recap.ts').RecapEntry[];
-  household?: boolean;
+  wildfern?: boolean;
   christmas?: ChristmasWidget;
   pensieve?: PensieveWidget;
   gringotts?: GringottsWidget | null;
@@ -3717,6 +3720,7 @@ export const api = {
       today: string;
       /** The house season; the wall follows a parent's switch on its next read. */
       season?: SeasonPayload;
+      recapNames?:string;
       branding?: HouseBranding;
       blocks: {
         christmas?: ChristmasPanelBlock;
@@ -3731,6 +3735,7 @@ export const api = {
         calendar?: CalendarDayView;
         telly?: TellyPanelBlock;
         typing?: TypingPanelBlock;
+        skylight?: SkyData;
         pensieve?: PensievePanelBlock;
       };
     }>('/api/panel'),

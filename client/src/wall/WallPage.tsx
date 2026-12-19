@@ -1,3 +1,5 @@
+import {activity} from '../PortalIdle.tsx';
+import { PhotoFrame } from './memories/PhotoFrame.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, call, type MapCommandResult, type MapDevice, type PensievePanelBlock, type PensieveSlide } from '../api.ts';
 import { pensieveSrc } from '../pensieve.ts';
@@ -17,7 +19,7 @@ import { CLOCK_TICK_MS, houseDay, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
 import { WallViewHost, useWallAutoView } from './views/WallViewHost.tsx';
-import { PatButton, PatLayer, PatProvider, usePat, usePatNow } from './pat/Pat.tsx';
+import { PatLayer, PatProvider, usePat, usePatNow } from './pat/Pat.tsx';
 import { createFeedBridge } from './timers/bridge.ts';
 import { TimersLayer, TimersProvider, useTimersNow } from './timers/Timers.tsx';
 import { wallMayReload } from './reload-rule.ts';
@@ -227,6 +229,7 @@ function WallStage() {
     viewNow.current = next;
     // The viewer opens through openMemories, on a photo, never from here: asked for by name, nothing changes.
     if (next === 'memories') { viewNow.current = baseNow.current; return; }
+    lastTouch.current = Date.now();
     baseNow.current = next;
     setMemories(null);
     setViewState(next);
@@ -242,12 +245,31 @@ function WallStage() {
   }, []);
   /** CLOSE: back to the view the viewer was opened over, as it was. */
   const closeMemories = useCallback(() => {
+    lastTouch.current = Date.now();
     viewNow.current = baseNow.current;
     setMemories(null);
   }, []);
-  // The viewer counts as a view of its own here, so the idle return closes it
-  // after the same untouched 90 seconds, on the home board as on a door.
-  useWallAutoView({ view: shown, setView, patActive: pat.active });
+  const framing = !!memories?.opened.album;
+  useEffect(() => {
+    if (!panel?.blocks.skylight || !memories) return;
+    const slides = panel.blocks.pensieve?.slides ?? [];
+    const current = new Set(slides.map(s=>s.src));
+    if (memories.slides.some(s=>!current.has(s.src))) closeMemories();
+  }, [panel, memories, closeMemories]);
+  useEffect(() => {
+    if (shown === 'memories') return;
+    const check = window.setInterval(() => {
+      if (document.hidden || document.querySelector('[data-timers="done"]')) {
+        lastTouch.current = Date.now();
+        return;
+      }
+      if (Date.now() - lastTouch.current < 60000) return;
+      const photos = wallOpenableSlides(panelNow.current?.blocks.pensieve).filter(s => s.album);
+      if (photos.length) openMemories(photos[Math.floor(Math.random() * photos.length)].src);
+    }, 1000);
+    return () => window.clearInterval(check);
+  }, [shown, openMemories]);
+  useWallAutoView({ view: framing ? 'home' : shown, setView, patActive: pat.active });
 
   useWallDocument();
   useLayoutEffect(() => {
@@ -259,12 +281,8 @@ function WallStage() {
 
   useEffect(() => {
     const touched = () => { lastTouch.current = Date.now(); };
-    window.addEventListener('pointerdown', touched, true);
-    window.addEventListener('keydown', touched, true);
-    return () => {
-      window.removeEventListener('pointerdown', touched, true);
-      window.removeEventListener('keydown', touched, true);
-    };
+    for (const name of activity) document.addEventListener(name,touched,{capture:true,passive:true});
+    return ()=>{ for (const name of activity) document.removeEventListener(name,touched,true); };
   }, []);
 
   // ISC-96: a new deploy is picked up while the wall sits idle on home with Pat quiet.
@@ -344,7 +362,6 @@ function WallStage() {
               onMemories={openMemories}
               onNote={() => setView('note')}
               under={memories !== null}
-              pat={<PatButton />}
               places={placesOn}
             />
           )
@@ -364,7 +381,8 @@ function WallStage() {
         {/* What Pat just added by voice, with Undo (lane H, H3): read with the panel the moment her turn ends. Its z-index
             (108) sets it over Pat (50) and under the timers' cards (110, 120), so it mounts here and the timers' layer stays last. */}
         <VoiceUndoLayer panel={panel} reload={reload} />
-        {memories && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
+        {memories && framing && <PhotoFrame {...memories} now={now} weather={panel?.blocks.map?.weather} onClose={closeMemories} />}
+        {memories && !framing && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
         <PatLayer />
         <TimersLayer home={view === 'home'} />
       </div>

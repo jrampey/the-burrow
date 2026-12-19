@@ -1,7 +1,9 @@
+import './setup-runtime.ts';
 import { startReadings } from './family-reading.ts';
 import { createApp } from './app.ts';
 import { installShutdownGuard } from './lib/shutdown.ts';
-import { startModules } from './modules/index.ts';
+import { skySource } from './skylight.ts';
+import { MODULES, startModules } from './modules/index.ts';
 import { requestTimeoutSeconds } from './lib/request-timeout.ts';
 
 const PORT = Number(process.env.BURROW_PORT ?? process.env.PORT ?? 7780);
@@ -20,7 +22,7 @@ const { db, fetch } = createApp();
 
 // The one place background lanes come alive. `createApp` stays inert on
 // purpose, so tests, drills and scripts never acquire a ticking timer.
-startModules(db);
+startModules(db, MODULES.filter(m => !skySource(m.id)));
 startReadings();
 installShutdownGuard(db);
 

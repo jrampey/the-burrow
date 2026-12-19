@@ -1,0 +1,13 @@
+{
+  "houseName": "Family Hub",
+  "dailyTitle": "The Family Daily",
+  "coinName": "Family Coins",
+  "members": [
+    {
+      "name": "Administrator",
+      "username": "admin",
+      "role": "admin",
+      "glyph": "🏠"
+    }
+  ]
+}

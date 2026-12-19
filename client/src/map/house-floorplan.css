@@ -1,94 +1,83 @@
+.wall .wall-view-house {
+  --body: var(--wall-serif);
+  --display: var(--wall-serif);
+  background: var(--bg);
+  font-family: var(--body);
+}
+.wall-view-house .wall-view-bar::after { display:none; }
+.wall-view-house .wall-home-btn {
+  background:var(--surface); color:var(--accent-ink); border:1px solid var(--line-soft);
+  border-radius:24px; box-shadow:var(--shadow-sm); font:600 28px var(--body); letter-spacing:0;
+}
+.wall-view-house .wall-view-name h1 { color:var(--ink); letter-spacing:-.03em; font-weight:650; }
+.wall-view-house .wall-view-name p { letter-spacing:0; color:var(--ink-2); }
+.wall-view-house .wall-view-name svg { background:var(--fern-blue); padding:12px; border-radius:20px; }
 .house-floorplan {
-  width: min(100% - 24px, 1280px);
-  margin-inline: auto;
-  color: var(--on-ground);
+  position:relative; display:grid; width:100%; min-width:0; gap:20px; color:var(--ink);
+  grid-template-columns:minmax(0,1fr); align-content:start; font:500 16px/1.25 var(--body);
 }
-
-.house-floorplan h1 {
-  margin: 0;
-  padding-block: 12px;
-  font: 700 clamp(24px, 4vw, 42px) var(--display);
-}
-
-.house-floorplan-sheet {
-  position: relative;
-  aspect-ratio: 1200 / 766;
-  background: var(--pat-glow-1);
-  border: 2px solid var(--gold);
-}
-
-.house-floorplan-sheet img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.house-floorplan button {
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--pat-glow-1);
-  font: 600 16px / 1.1 var(--display);
-}
-
-.house-floorplan-sheet button {
-  position: absolute;
-  left: var(--room-x);
-  top: var(--room-y);
-  transform: translate(-50%, -50%);
-  min-width: 44px;
-  min-height: 44px;
-  max-width: 14%;
-  padding: 3px;
-  border-color: transparent;
-  background: color-mix(in srgb, var(--pat-glow-1) 90%, transparent);
-  text-wrap: balance;
-}
-
-.house-floorplan button:is([aria-pressed='true'], :focus-visible) {
-  outline: 2px solid var(--gold);
-}
-
-.house-floorplan-details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding-block: 8px;
-}
-
-.house-floorplan-details p { margin: 0; }
-
 .house-floorplan-wall {
-  position: relative;
-  width: min(1380px, 100% - 32px);
-  font-size: 20px;
+  grid-template-columns:minmax(0,1fr) 524px; grid-template-rows:100%; gap:24px;
+  height:100%; font-size:22px;
 }
-
-.house-floorplan-wall .house-floorplan-sheet {
-  width: min(100%, 1220px);
-  margin-inline: auto;
+.house-plan-surface,.house-room-panel {
+  background:var(--surface); border:1px solid var(--line-soft); border-radius:26px;
+  padding:1em; box-shadow:var(--shadow); min-width:0; min-height:0;
 }
-
-.house-floorplan-wall button {
-  min-width: 64px;
-  min-height: 64px;
-  font-size: 20px;
+.house-plan-surface { display:flex; flex-direction:column; justify-content:space-between; }
+.house-plan-heading,.house-room-panel h2 { display:flex; gap:.6em; align-items:center; margin:0 0 .55em; }
+.house-floorplan h1,.house-room-panel h2 {
+  font:650 1.42em/1.2 var(--display); color:var(--ink); letter-spacing:-.025em;
 }
-
-.house-floorplan-wall .house-floorplan-details {
-  max-height: 90px;
-  overflow-y: auto;
+.house-floorplan h1 { margin:0; }
+.house-plan-heading span,.house-room-panel h2 span {
+  background:var(--fern-blue); color:var(--accent-ink); border-radius:40px;
+  font:600 .9em/1.2 var(--body); padding:.35em .8em; white-space:nowrap; margin-left:auto;
 }
-
-.house-floorplan-card {
-  position: absolute;
-  z-index: 1;
-  inset: 75px 10px auto auto;
+.house-room-panel h2 span { font-size:.65em; }
+.house-floorplan-sheet { position:relative; width:100%; aspect-ratio:1200 / 766; margin:auto; container-type:inline-size; }
+.house-floorplan-sheet img {
+  display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+  opacity:.72; filter:grayscale(1) sepia(.4) hue-rotate(165deg);
 }
-
-@media (max-width: 650px) {
-  .house-floorplan-sheet button { font-size: clamp(8px, 2vw, 14px); min-width: 24px; min-height: 24px; padding: 0; }
-  .house-floorplan-wall .house-floorplan-sheet button { min-width: 64px; min-height: 64px; font-size: 20px; }
+html[data-appearance="dark"] .house-floorplan-sheet img { filter:grayscale(1) invert(1); opacity:.76; }
+.house-floorplan [data-tone="blue"] { --tile:var(--fern-blue); --dot:var(--accent); }
+.house-floorplan [data-tone="mint"] { --tile:var(--fern-mint); --dot:var(--accent-2); }
+.house-floorplan [data-tone="lilac"] { --tile:var(--fern-lilac); --dot:var(--cal-work); }
+.house-floorplan [data-tone="peach"] { --tile:var(--fern-peach); --dot:var(--room-coral); }
+.house-floorplan button {
+  border:1px solid transparent; font:600 1em/1.1 var(--body); color:var(--ink);
+  border-radius:16px; background:var(--surface-2); cursor:pointer; min-height:48px;
 }
+.house-floorplan-sheet button {
+  position:absolute; left:var(--room-x); top:var(--room-y); transform:translate(-50%,-50%);
+  min-width:44px; max-width:11%; padding:3px 5px; text-wrap:balance; background:var(--tile);
+  font-size:clamp(10px,1.53cqw,22px); min-height:clamp(36px,5.12cqw,64px);
+  border-radius:1em; box-shadow:var(--shadow-sm);
+}
+.house-floorplan-wall .house-floorplan-sheet button { min-width:64px; min-height:64px; }
+.house-room-panel { display:flex; flex-direction:column; }
+.house-room-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; overflow:auto; min-height:0; }
+.house-room-list button { display:flex; align-items:center; text-align:left; gap:.55em; padding:.4em .6em; font-size:.96em; }
+.house-room-list i { flex:none; width:.6em; height:.6em; background:var(--dot); border-radius:50%; }
+.house-floorplan-wall .house-room-list button,.house-floorplan-wall .house-floorplan-details button { min-height:64px; }
+.house-floorplan button[aria-pressed=true] { background:var(--fern-blue); color:var(--accent-ink); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.house-floorplan button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.house-floorplan-details {
+  display:flex; flex-wrap:wrap; align-content:start; gap:8px; margin-top:14px; padding:14px;
+  background:var(--fern-blue); border-radius:18px; color:var(--ink); overflow-y:auto; flex:1 0 104px;
+}
+.house-floorplan-details p { width:100%; margin:0; }
+.house-floorplan-details button { padding:10px; background:var(--surface); }
+.house-floorplan-card { position:absolute; z-index:1; inset:75px 10px auto auto; }
+@media(max-width:850px) {
+  .house-floorplan:not(.house-floorplan-wall) .house-plan-surface { overflow:auto; }
+  .house-floorplan:not(.house-floorplan-wall) .house-floorplan-sheet { min-width:800px; }
+  .house-floorplan:not(.house-floorplan-wall) .house-floorplan-sheet button { min-height:44px; }
+  .house-plan-heading { flex-wrap:wrap; }
+}
+.house-floorplan-sheet button[data-room="guest-bath"] { max-width:8%; }
+.house-alexa-count { margin-left:auto; background:var(--fern-blue); color:var(--accent-ink); border-radius:50%; min-width:1.6em; line-height:1.6; text-align:center; font-size:.86em; }
+.house-alexa-list { width:100%; margin:0; padding:0; list-style:none; font-size:.88em; }
+.house-alexa-list li { padding:4px 0; }
+.house-floorplan-wall .house-room-panel:has(.house-alexa-list) .house-floorplan-details { flex-basis:164px; }

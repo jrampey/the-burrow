@@ -42,9 +42,10 @@ describe('the note\'s ink: the Owlery\'s points, a named pen, and the server\'s 
     expect(strokeBytes({ p: [[1, 2], [300, 400]], c: 'gold', w: 3 })).toBe(new TextEncoder().encode(db.stroke).byteLength);
   });
 
-  test('five inks, each with its name and its token; no colour is written in the wall\'s source', () => {
+  test('ten inks, each with its name and its token; no colour is written in the wall\'s source', () => {
     expect(NOTE_INKS.map((ink) => `${ink.label}:${ink.token}`)).toEqual([
       'Black:--kit-note-black', 'Blue:--kit-note-blue', 'Red:--kit-note-red', 'Green:--kit-note-green', 'Gold:--kit-note-gold',
+      'Orange:--kit-note-orange', 'Pink:--kit-note-pink', 'Violet:--kit-note-violet', 'Teal:--kit-note-teal', 'Brown:--kit-note-brown',
     ]);
     const tokens = source('design/tokens.css');
     for (const ink of NOTE_INKS) expect(tokens).toContain(`${ink.token}:`);

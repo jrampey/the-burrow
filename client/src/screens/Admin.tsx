@@ -1,3 +1,4 @@
+import {HouseholdSettings} from './HouseholdSettings.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   api,
@@ -33,7 +34,7 @@ import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
 
-type AdminView = 'people' | 'memory' | 'map' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
+type AdminView = 'settings' | 'people' | 'memory' | 'map' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
 type PersonForm = {
   name: string;
   username: string;
@@ -63,6 +64,7 @@ const AREAS: { id: AdminView; label: string; note: string }[] = [
   { id: 'tasks', label: 'Tasks', note: 'family lists and habits' },
   { id: 'stats', label: 'Family activity', note: 'counts & recent work' },
   { id: 'history', label: 'Sessions & the log', note: 'devices & changes' },
+  { id: 'settings', label: 'Settings', note: 'household & connections' },
   { id: 'keys', label: 'Agent keys', note: 'careful access' },
 ];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -328,7 +330,7 @@ export function RemembrallMoved() {
 
 export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}) {
   const [view, setView] = useState<AdminView>(() =>
-    adminViewFromHash(typeof window === 'undefined' ? '' : window.location.hash),
+    adminViewFromHash(typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).has('state')?'#settings':window.location.hash),
   );
   const areasRef = useRef<HTMLElement>(null);
 
@@ -367,6 +369,7 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
       </nav>
 
       <div className="ad-work">
+        {view==='settings'&&<HouseholdSettings/>}
         <div hidden={view !== 'people'}><PeopleArea /></div>
         <div hidden={view !== 'memory'}>{remembrall === 'decks' ? <RemembrallMoved /> : <RemembrallArea />}</div>
         <div hidden={view !== 'map'}><KeeperMapArea /></div>

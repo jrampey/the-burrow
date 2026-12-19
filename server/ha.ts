@@ -1,3 +1,4 @@
+import {alexaRooms,type AlexaRoomDevice} from './alexa-rooms.ts';
 import { HttpError } from './lib/http.ts';
 import { musicIdType } from './lib/music-identity.ts';
 import { isTimerIntent, type TimerIntent } from './modules/map/timer-start.ts';
@@ -246,6 +247,20 @@ export class MusicServiceError extends Error {
 }
 
 export class HomeAssistantClient {
+  private alexaCache?: { devices:AlexaRoomDevice[]; expires:number };
+  alexaRoomDevices():AlexaRoomDevice[] {
+    const config=process.env.WALL_ALEXA_ROOMS;
+    if (!config || !this.socket || this.activeSubscriptionId===undefined) return [];
+    if (!this.alexaCache || this.now()>=this.alexaCache.expires) {
+      const cache={devices:this.alexaCache?.devices ?? [],expires:this.now()+60000};
+      this.alexaCache=cache;
+      void Promise.all([this.registryRequest('config/device_registry/list'),this.registryRequest('config/area_registry/list')])
+        .then(([devices,areas])=>{
+          if(Array.isArray(devices)&&Array.isArray(areas)) cache.devices=alexaRooms(devices,areas,JSON.parse(config));
+        }).catch(()=>{cache.devices=[];cache.expires=this.now()+15000;});
+    }
+    return this.alexaCache.devices;
+  }
   private readonly authority: string;
   private readonly token: string;
   private readonly fetchFn: typeof fetch;
@@ -327,7 +342,7 @@ export class HomeAssistantClient {
   stop(): void {
     this.syncHealthy = false;
     this.pushReady = false;
-    this.musicPairing = undefined;
+    this.musicPairing = undefined; this.alexaCache = undefined;
     for (const pending of this.registryRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('House registry socket stopped.')); }
     this.registryRequests.clear();
     if (
@@ -596,7 +611,7 @@ export class HomeAssistantClient {
     try { return await this.pairingRead; } finally { this.pairingRead = undefined; }
   }
 
-  private async registryRequest(type: 'config/entity_registry/list_for_display' | 'config/device_registry/list'): Promise<unknown> {
+  private async registryRequest(type: 'config/area_registry/list' | 'config/entity_registry/list_for_display' | 'config/device_registry/list'): Promise<unknown> {
     // Bootstrap may have returned just before the socket's subscription acknowledgement.
     for (let n = 0; n < 50 && this.activeSubscriptionId === undefined && !this.stopped; n++) await new Promise(resolve => setTimeout(resolve, 20));
     if (!this.socket || this.activeSubscriptionId === undefined || this.stopped) throw new Error('House registries need the connected house socket.');
@@ -929,7 +944,7 @@ export class HomeAssistantClient {
   private disconnectSocket(socket: WebSocket): void {
     if (this.socket !== socket) return;
     this.socket = undefined;
-    this.musicPairing = undefined;
+    this.musicPairing = undefined; this.alexaCache = undefined;
     for (const pending of this.registryRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('House registry socket disconnected.')); }
     this.registryRequests.clear();
     this.pendingSubscriptionId = undefined;
