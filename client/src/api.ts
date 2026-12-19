@@ -2146,7 +2146,7 @@ export type WallPerson = { id: string; name: string; names: string[]; face: stri
  * and which of today's slides move, each with its wall-only motion route.
  */
 export type PensieveFront = { rest: { from: string; to: string }; live: { src: string; motion: string; slide?: PensieveSlide }[] };
-export type SkyData = {date?:string;status:string; rows:Record<'Calendar'|'Tasks'|'Rewards'|'Lists'|'Meals'|'Recipes', {category?:string;people?:string[]; endsAt?:number; end?:string;person?:string; owner?:string; emoji?:string; points?:number; balance?:number; date?:string; time?:string; pool?:boolean; avatar?:string;title:string;detail:string;done?:boolean;colors?:string[]}[]>};
+export type SkyData = {date?:string;status:string; rows:Record<'Calendar'|'Tasks'|'Rewards'|'Lists'|'Meals'|'Recipes', {category?:string;people?:string[]; startsAt?:number; endsAt?:number; end?:string;person?:string; owner?:string; emoji?:string; points?:number; balance?:number; date?:string; time?:string; pool?:boolean; avatar?:string;title:string;detail:string;done?:boolean;colors?:string[]}[]>};
 export type PensievePanelBlock = {
   status: PensieveStatus;
   asOf: string | null;
@@ -3720,6 +3720,7 @@ export const api = {
       today: string;
       /** The house season; the wall follows a parent's switch on its next read. */
       season?: SeasonPayload;
+      tz?:string;
       recapNames?:string;
       branding?: HouseBranding;
       blocks: {

@@ -21,3 +21,6 @@ data/family.local.json
 docker-compose.override.*
 *.pem
 *.key
+
+**/*.fhbackup
+**/*.fhkey

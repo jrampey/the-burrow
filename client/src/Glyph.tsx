@@ -1,5 +1,5 @@
 export const navigation={
- Home:'M5 17c2 5 14 5 14-1 0-3-3-4-7-5S6 9 6 6c0-5 10-5 12-1',
+ Home:'M2 11l10-8 10 8M5 9v11h5v-7h4v7h5V9',
  Calendar:'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM3 10h18M8 3v4m8-4v4',
  Lists:'M7 3h10q2 0 2 2v14q0 2-2 2H7q-2 0-2-2V5q0-2 2-2ZM8 8h.1M11 8h5M8 12h.1M11 12h5M8 16h.1M11 16h5',
  Tasks:'M4 12l5 5L20 6',

@@ -63,6 +63,8 @@ export function useWallAutoView({ view, setView, patActive }: WallAutoViewArgs):
   const auto = useRef<WallAutoView | null>(null);
   useEffect(() => {
     const controller = createWallAutoView({
+      // Skylight tabs keep their place beneath the photo frame.
+      keepView: document.documentElement.dataset.skylight==='1',
       now: Date.now,
       schedule: (run, ms) => window.setTimeout(run, ms),
       cancel: (timer) => window.clearTimeout(timer),

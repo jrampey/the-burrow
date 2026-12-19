@@ -1,7 +1,12 @@
+import {zipLocation,webWeather} from './modules/map/web-weather.ts';
+import {sleepHours,defaultHours,type SleepHours} from '../shared/settings.ts';
 import {fields,privateField,type SetupView} from '../shared/settings.ts';
 import {settings} from './settings-store.ts';
 import {connect,load} from './skylight-auth.ts';
 
+export function displaySchedule(){
+  return process.env.NODE_ENV==='test'?defaultHours:settings().get<SleepHours>('sleep')??defaultHours;
+}
 export function floorPlan(){
   if(process.env.NODE_ENV!=='production')return;
   const store=settings();
@@ -28,6 +33,7 @@ export async function household(input:Record<string,unknown>={}):Promise<SetupVi
   let error:string|undefined,frames:SetupView['frames'];
   try{
     switch(input.action){
+      case 'sleep':db.put('sleep',sleepHours(input.sleep));break;
       case 'save': {
         const edits:Record<string,string>={};
         for(const [k,v] of Object.entries(input.changes as object)){
@@ -38,8 +44,17 @@ export async function household(input:Record<string,unknown>={}):Promise<SetupVi
         for(const [url,token] of [['BURROW_HASS_URL','BURROW_HASS_TOKEN'],['BURROW_IMMICH_URL','BURROW_IMMICH_KEY'],['BURROW_MUSIC_ASSISTANT_URL','BURROW_MUSIC_ASSISTANT_TOKEN']]){
           if(url in edits&&edits[url]!==config[url]&&config[token]&&!(token in edits))throw Error('Re-enter or clear the access token when changing servers.');
         }
+        if(edits.WEATHER_ZIP){
+          try{await zipLocation(edits.WEATHER_ZIP);}catch{throw Error('Check your five-digit US ZIP code or try again later.');}
+        }
         Object.assign(config,edits);
         db.put('config',config);
+        if('WEATHER_ZIP' in edits){
+          if(edits.WEATHER_ZIP){
+            process.env.WEATHER_ZIP=edits.WEATHER_ZIP;
+            webWeather(edits.WEATHER_ZIP,Date.now());
+          }else delete process.env.WEATHER_ZIP;
+        }
         break;
       }
       case 'mode': db.put('enabled',input.enabled===true);break;
@@ -78,10 +93,10 @@ export async function household(input:Record<string,unknown>={}):Promise<SetupVi
       default:throw Error();
     }
   }catch(e){
-    error=e instanceof Error&&/^(Invalid BURROW_|Invalid WALL_|Re-enter or clear)/.test(e.message)?e.message:'Could not save. Check the supplied values or account authorization.';
+    error=e instanceof Error&&/^(Check your five-digit|Choose different start|Invalid BURROW_|Invalid WALL_|Re-enter or clear)/.test(e.message)?e.message:'Could not save. Check the supplied values or account authorization.';
   }
   const enabled=!!db.get('enabled');
-  return {error,frames,enabled,skylight:load()?.frame||'',spotify:db.get<{client_id:string}>('spotify')?.client_id||'',
+  return {sleep:displaySchedule(),error,frames,enabled,skylight:load()?.frame||'',spotify:db.get<{client_id:string}>('spotify')?.client_id||'',
     plan:db.get<string>('plan')||'',drawing:!!db.get('drawing'),
     values:Object.fromEntries(fields.filter(k=>!privateField(k)).map(k=>[k,config[k]||''])),
     saved:fields.filter(k=>privateField(k)&&!!config[k]),

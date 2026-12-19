@@ -60,6 +60,22 @@ export function HouseholdSettings(){
     <p>Manage family members and passwords under People. Connections are shared by this household.</p>
     <div role="status">{busy?'Working…':message} {data?.restart&&<strong>Restart the dashboard container to apply provider changes.</strong>}</div>
     {data&&<fieldset disabled={busy}>
+      <details><summary>Sleep hours · {data.sleep.enabled?data.sleep.start+' – '+data.sleep.end:'Off'}</summary>
+        <p>During these hours the screen goes black after five minutes without input. Touch anywhere to wake it. Times follow the household time zone.</p>
+        <form onSubmit={async e=>{
+          e.preventDefault();
+          const form=new FormData(e.currentTarget);
+          if(await send({action:'sleep',sleep:{enabled:form.has('enabled'),start:form.get('start'),end:form.get('end')}}))
+            document.dispatchEvent(new Event('displaysettings'));
+        }}>
+          <label><input type="checkbox" name="enabled" defaultChecked={data.sleep.enabled}/> Enable sleep hours</label>
+          <div className="setting-fields">
+            <label>Start<input type="time" required name="start" defaultValue={data.sleep.start}/></label>
+            <label>End<input type="time" required name="end" defaultValue={data.sleep.end}/></label>
+          </div>
+          <button>Save sleep hours</button>
+        </form>
+      </details>
       <details open><summary>Skylight · {data.skylight?'Connected':'Set up'}</summary>
         <p>Read-only calendar, photos, lists, tasks, rewards, recipes and meals. The password is used only to sign in.</p>
         <form onSubmit={async e=>{
@@ -86,7 +102,8 @@ export function HouseholdSettings(){
       <form onSubmit={e=>{e.preventDefault();void send({action:'save',changes});}}>
         {Object.entries(groups).map(([group,labels])=><details key={group}><summary>{group}</summary>
           <div className="setting-fields">{Object.entries(labels).map(([k,label])=><label key={k}>{label}
-            <input type={privateField(k)?'password':'text'} autoComplete="off" value={changes[k]??data.values[k]??''}
+            {k==='WEATHER_ZIP'&&<small>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · ZIP lookup by Zippopotam.us</small>}
+            <input {...(k==='WEATHER_ZIP'?{inputMode:'numeric' as const,maxLength:5,pattern:'[0-9]{5}'}:{})} type={privateField(k)?'password':'text'} autoComplete="off" value={changes[k]??data.values[k]??''}
               placeholder={data.saved.includes(k)?'Saved · leave blank to keep':''} onChange={e=>edit({...changes,[k]:e.target.value})}/>
             {data.saved.includes(k)&&<button type="button" onClick={()=>edit({...changes,[k]:''})}>{changes[k]===''?'Will clear on save':'Clear stored value'}</button>}
           </label>)}</div>

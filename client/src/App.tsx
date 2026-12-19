@@ -1,3 +1,4 @@
+import {FamilyWeek} from './FamilyWeek.tsx';
 import {PortalIdle} from './PortalIdle.tsx';
 import { SkyPage, skyMode } from './Skylight.tsx';
 import type { ReactNode } from 'react';
@@ -405,6 +406,9 @@ export function App() {
     return <SignIn onDone={loadSession} />;
   }
 
+  if(path==='/' && skyMode() && me.role!=='guest' && !impersonating)
+    return <FamilyWeek key={me.id} me={me} go={go} signOut={signOut}/>;
+
   const door = oldRemembrallPath(path) ? remembrallDoor(path, window.location.search, me) : null;
 
   if (!door && path === '/review') return <Review onLeave={() => go('/')} />;
@@ -422,6 +426,8 @@ export function App() {
   ) : null) ?? (
     skyMode() && me.role !== 'guest' && /^\/(calendar|tasks|grocery|pensieve)(\/|$)/.test(path) ? (
       <SkyPage key={path} path={path} />
+    ) : path==='/today' ? (
+      <Home me={me} go={go}/>
     ) : path === '/family' ? (
       <Family me={me} go={go} seenAs={!!impersonating} />
     ) : familySlug ? (
@@ -508,7 +514,7 @@ export function App() {
         </aside>
 
         <div className="main perch-clearance" ref={regionRef}><Fragment key={screenKey}>{screen}</Fragment></div>
-        {skyMode() && me.role!=='guest' && <PortalIdle/>}
+        {skyMode() && me.role!=='guest' && <PortalIdle key={path} home={path==='/'}/>}
         <PageMark visit={currentVisit()} />
       </div>
 

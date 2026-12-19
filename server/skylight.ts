@@ -4,7 +4,7 @@ import { dayOf, houseTimeZone, shiftDay } from './modules/calendar/time.ts';
 
 export const skyEnabled = () => process.env.SKYLIGHT_WALL === '1';
 export const skySource = (id:string) => skyEnabled() && ['calendar','grocery','tasks','pensieve'].includes(id);
-type Row = { category?:string; people?:string[]; endsAt?:number; end?:string; person?:string; owner?:string; emoji?:string; points?:number; balance?:number; date?:string; time?:string; pool?:boolean; colors?:string[]; title:string; detail:string; done?:boolean };
+type Row = { category?:string; people?:string[]; startsAt?:number; endsAt?:number; end?:string; person?:string; owner?:string; emoji?:string; points?:number; balance?:number; date?:string; time?:string; pool?:boolean; colors?:string[]; title:string; detail:string; done?:boolean };
 type Entry = { id:string; type?:string; attributes:Record<string,any>; relationships?:Record<string,{data:any}> };
 type Book = { data:Entry[]; included?:Entry[]; meta?:{next_page_token?:string} };
 const sections = ['Calendar','Tasks','Rewards','Lists','Meals','Recipes'] as const;
@@ -63,7 +63,7 @@ export async function collect(date:string, tz:string, get:(path:string)=>Promise
         const stripes=ids.flatMap(id=>colors.get(id) || []);
         const clock=a.all_day?'All day':time.format(Date.parse(a.starts_at));
         const finish=a.ends_at ? (a.all_day?shiftDay(String(a.ends_at).slice(0,10),-1):dayOf(Date.parse(a.ends_at)-1,tz)) : day;
-        result.rows.Calendar.push({people:ids,endsAt:!a.all_day && a.ends_at?Date.parse(a.ends_at):undefined,date:day,end:finish<day?day:finish,time:clock,owner:people||who(e),colors:stripes,title:a.summary || 'Event',detail:join(day<date?'Ongoing':label(day),a.all_day?'All day':time.format(Date.parse(a.starts_at)),people || who(e))});
+        result.rows.Calendar.push({people:ids,startsAt:a.all_day?undefined:Date.parse(a.starts_at),endsAt:!a.all_day && a.ends_at?Date.parse(a.ends_at):undefined,date:day,end:finish<day?day:finish,time:clock,owner:people||who(e),colors:stripes,title:a.summary || 'Event',detail:join(day<date?'Ongoing':label(day),a.all_day?'All day':time.format(Date.parse(a.starts_at)),people || who(e))});
       }
     }),
     section('Tasks',async()=>{

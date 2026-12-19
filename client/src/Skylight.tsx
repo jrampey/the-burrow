@@ -1,3 +1,4 @@
+import {agendaRows} from './today-plan.ts';
 import { useState, useEffect, useRef } from 'react';
 import { api, type SkyData } from './api.ts';
 import { FamilyBoard } from './FamilyBoard.tsx';
@@ -8,7 +9,7 @@ type Tab = keyof SkyData['rows'];
 const tabs:Tab[]=['Calendar','Tasks','Rewards','Lists'];
 export function SkyRows({data,tab}:{data:SkyData;tab:Tab}) {
   if ((tab==='Tasks' || tab==='Rewards') && data.date && data.rows[tab].length) return <FamilyBoard key={tab} data={data} tab={tab}/>;
-  const rows=data.rows[tab];
+  const rows=tab==='Calendar'?agendaRows(data):data.rows[tab];
   return <div className="sky-rows" key={tab}>
     {!rows.length && <p>{data.status.startsWith('Read only') ? (tab==='Calendar'?'No events in the next 30 days': 'No '+tab.toLowerCase()) : data.status}</p>}
     {rows.map((row,i)=><div key={i} className="sky-row" data-past={tab==='Calendar' && (row.endsAt?row.endsAt<=Date.now():(row.end||row.date||'')<(data.date||''))} data-done={row.done} data-assigned={!!row.colors?.length}>

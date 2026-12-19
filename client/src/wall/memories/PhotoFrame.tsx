@@ -1,13 +1,14 @@
+import {NextEvent,nextToday} from '../../NextEvent.tsx';
 import {Glyph} from '../../Glyph.tsx';
 import { PhotoPair } from '../../PhotoPair.tsx';
 import { useEffect, useRef, useState } from 'react';
-import type { MapWeather, PensieveSlide } from '../../api.ts';
+import type { SkyData, MapWeather, PensieveSlide } from '../../api.ts';
 import { pensieveSrc } from '../../pensieve.ts';
-import { houseClock } from '../home/header.ts';
+import { houseClock,houseDay } from '../home/header.ts';
 import { currentWeather } from '../weather/sky.ts';
 
-export function PhotoFrame({ slides, opened, now, weather, onClose }: {
-  slides: PensieveSlide[]; opened: PensieveSlide; now: Date; weather?: MapWeather; onClose: () => void;
+export function PhotoFrame({ slides, opened, now, weather, events, onClose }: {
+  events?:SkyData['rows']['Calendar']; slides: PensieveSlide[]; opened: PensieveSlide; now: Date; weather?: MapWeather; onClose: () => void;
 }) {
   const [deck] = useState(() => {
     const rest = slides.filter(s => s.album === opened.album && s.src !== opened.src);
@@ -43,7 +44,7 @@ export function PhotoFrame({ slides, opened, now, weather, onClose }: {
   const clock = houseClock(now);
   const sky = currentWeather(weather, now);
   const src = pensieveSrc(deck[index].src);
-  return <dialog className="photo-frame" ref={dialog} aria-label="Photo slideshow"
+  return <dialog className="photo-frame" data-upcoming={!!nextToday(events,houseDay(now),+now)} ref={dialog} aria-label="Photo slideshow"
     onCancel={e => { e.preventDefault(); onClose(); }}
     onKeyDown={e => {
       if (e.key === 'ArrowLeft') move(-1);
@@ -72,6 +73,7 @@ export function PhotoFrame({ slides, opened, now, weather, onClose }: {
       <span>{clock.date}</span>
       <span>{sky ? [sky.temperature, sky.word, sky.kind === 'old' && sky.age].filter(Boolean).join('  ') : 'Weather unavailable'}</span>
     </div>
+    <NextEvent events={events} day={houseDay(now)} now={+now}/>
     <button type="button" aria-label="Close slideshow" onClick={onClose}><Glyph name="close"/></button>
     <nav aria-label="Slideshow controls">
       <button type="button" aria-label="Previous photo" onClick={() => move(-1)}><Glyph name="left"/></button>

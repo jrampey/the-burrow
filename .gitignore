@@ -75,3 +75,6 @@ docker-compose.override.yml
 **/spotify-display.json*
 **/initial-credentials.txt
 **/house.local/
+
+*.fhbackup
+*.fhkey

@@ -32,6 +32,7 @@ export const WALL_IDLE_MS = 90_000;
 export const WALL_ZONE_POLL_MS = 2_500;
 
 export type WallAutoViewDeps = {
+  keepView?:boolean;
   now: () => number;
   schedule: (run: () => void, ms: number) => number;
   cancel: (timer: number) => void;
@@ -94,7 +95,7 @@ export function createWallAutoView(deps: WallAutoViewDeps): WallAutoView {
    */
   const armIdle = () => {
     clearIdle();
-    if (stopped || state.view === 'home' || state.patActive || zone) return;
+    if (deps.keepView || stopped || state.view === 'home' || state.patActive || zone) return;
     const due = () => {
       idleTimer = null;
       if (stopped || state.view === 'home' || state.patActive || zone) return;

@@ -1,3 +1,4 @@
+import {webWeather} from './web-weather.ts';
 /**
  * THE WEATHER: lane D3's file (F3, ISC-30
  * to ISC-33, ISC-105).
@@ -192,6 +193,8 @@ export function weatherFrom(client: HomeAssistantClient | undefined, entity: str
  * with what is held, and the next one carries the new days.
  */
 export function panelWeather(_db: DB, client: HomeAssistantClient | undefined, at: Date): WeatherView | undefined {
+  const zip=process.env.WEATHER_ZIP;
+  if(zip)return webWeather(zip,at.getTime());
   const entity = weatherEntity();
   if (!client || !entity) return undefined;
   if (isMapDemo() && !process.env.BURROW_WEATHER_ENTITY?.trim()) {

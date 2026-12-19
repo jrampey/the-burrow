@@ -115,7 +115,7 @@ export function Desk({panel,data,music,onDoor,note,open,under,...header}:Props){
   const slides=panel.blocks.pensieve?.slides||[];
   const sources=slides.map(s=>s.src);
   const recipes=data.rows.Recipes||[];
-  return <div className="wall-home fd" inert={under}>
+  return <div className="wall-home fd" data-desk-tab={page} inert={under}>
     <nav className="fd-rail" aria-label="Dashboard">
       {tabs.map(t=><button key={t} type="button" aria-current={page===t?'page':undefined} onClick={()=>{set(t);choose(undefined);}}>
         <Glyph name={t}/>{t}

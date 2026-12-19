@@ -163,15 +163,36 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       };
       img.src=skySlides[skyIndex].src;
     }
-    photos.onclick=function(){advance();viewer.hidden=false;};
+    function nextEvent(){
+      var data=snapshot&&snapshot.skylight;
+      if(!data||viewer.hidden)return;
+      var next=data.rows.Calendar.filter(function(e){return e.date===data.date&&e.startsAt>Date.now();})[0];
+      var old=document.getElementById('legacy-upcoming');
+      if(old)old.remove();
+      if(!next)return;
+      var box=document.createElement('span');
+      box.id='legacy-upcoming';
+      box.style.cssText='position:absolute;bottom:5%;left:5%;background:rgba(0,0,0,.72);padding:15px 24px 15px 34px;font:22px Arial;color:white;text-align:left;border-radius:18px;max-width:85%';
+      var bar=document.createElement('span');
+      bar.style.cssText='position:absolute;top:12px;bottom:12px;left:12px;width:9px;display:flex;flex-direction:column;border-radius:6px;overflow:hidden';
+      (next.colors||[]).forEach(function(color){var ink=document.createElement('i');ink.style.flex='1';ink.style.backgroundColor=color;bar.appendChild(ink);});
+      box.appendChild(bar);
+      box.appendChild(document.createTextNode('Up next · '+next.time+(next.owner?' · '+next.owner:'')));
+      var title=document.createElement('strong');title.style.display='block';title.textContent=next.title;
+      box.appendChild(title);viewer.appendChild(box);
+    }
+    photos.onclick=function(){advance();viewer.hidden=false;nextEvent();};
+    window.setInterval(nextEvent,10000);
     var lastAction=Date.now();
     function activeWall(){lastAction=Date.now();}
     ['touchstart','touchmove','mousemove','mousedown','keydown','wheel','visibilitychange'].forEach(function(name){document.addEventListener(name,activeWall,true);});
+    document.addEventListener('displaywake',function(){viewer.hidden=true;activeWall();});
     viewer.onclick=function(){viewer.hidden=true;activeWall();};
     window.setInterval(function(){
-      if(!document.hidden && viewer.hidden && skySlides.length && Date.now()-lastAction>=60000)photos.click();
+      var home=current==='Home' && map.hidden && !document.querySelector('#reading:not([hidden])');
+      if(!document.hidden && !document.documentElement.hasAttribute('data-sleeping') && viewer.hidden && skySlides.length && Date.now()-lastAction>=(home?60000:1800000))photos.click();
     },1000);
-    window.setInterval(function(){if(!viewer.hidden)advance();},30000);
+    window.setInterval(function(){if(!viewer.hidden){advance();nextEvent();}},30000);
     var current='Home', snapshot;
     var rail=document.createElement('nav');
     rail.id='legacy-tabs';
@@ -210,7 +231,7 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       stage.classList.add('desk');
       board.hidden=!home;pane.hidden=home;map.hidden=true;
       toggle.textContent='The House';
-      Array.prototype.forEach.call(rail.children,function(b){b.setAttribute('aria-pressed',String(b.textContent===current));});
+      Array.prototype.forEach.call(rail.children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-tab')===current));});
       if(home){
         var ink=snapshot.owlery && snapshot.owlery.note && snapshot.owlery.note.ink;
         var canvas=noteBox.querySelector('canvas'), ctx=canvas.getContext('2d');
@@ -256,7 +277,7 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
       });
     }
     ['Home','Calendar','Lists','Tasks','Rewards','Meals','Recipes','Photos'].forEach(function(name){
-      var b=document.createElement('button');b.textContent=name;
+      var b=document.createElement('button');b.setAttribute('data-tab',name);b.textContent=name==='Home'?'⌂ Home':name;
       b.onclick=function(){current=name;pane.scrollTop=0;renderDesk();};rail.appendChild(b);
     });
     function render(panel) {
@@ -421,6 +442,7 @@ article,button { border-radius: 22px; } article:first-child { background: #e4f3f
     window.setInterval(refresh, 60000);
   }());
 </script>
+<script defer src="/wall-sleep.js"></script>
 <script defer src="/wall-pair.js"></script>
 <script defer src="/wall-fullscreen.js"></script>
   <script defer src="/wall-keep-awake.js"></script>

@@ -1,4 +1,4 @@
-import {activity} from '../PortalIdle.tsx';
+import {activity,photoDelay,sleeping} from '../PortalIdle.tsx';
 import { PhotoFrame } from './memories/PhotoFrame.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, call, type MapCommandResult, type MapDevice, type PensievePanelBlock, type PensieveSlide } from '../api.ts';
@@ -250,6 +250,11 @@ function WallStage() {
     setMemories(null);
   }, []);
   const framing = !!memories?.opened.album;
+  useEffect(()=>{
+    if(!framing)return;
+    document.addEventListener('displaywake',closeMemories);
+    return ()=>document.removeEventListener('displaywake',closeMemories);
+  },[framing,closeMemories]);
   useEffect(() => {
     if (!panel?.blocks.skylight || !memories) return;
     const slides = panel.blocks.pensieve?.slides ?? [];
@@ -263,7 +268,8 @@ function WallStage() {
         lastTouch.current = Date.now();
         return;
       }
-      if (Date.now() - lastTouch.current < 60000) return;
+      const home=shown==='home' && !document.querySelector('[data-desk-tab]:not([data-desk-tab="Home"]),dialog[open]');
+      if (sleeping() || Date.now() - lastTouch.current < photoDelay(home)) return;
       const photos = wallOpenableSlides(panelNow.current?.blocks.pensieve).filter(s => s.album);
       if (photos.length) openMemories(photos[Math.floor(Math.random() * photos.length)].src);
     }, 1000);
@@ -300,7 +306,7 @@ function WallStage() {
     canReload: () => {
       // Home, Pat quiet, no unmute owed, no timer the page alone remembers, and no sheet over
       // the home board holding work in progress: the rule decides all of it (reload-rule.ts).
-      return wallMayReload(viewNow.current, patNow(), timersNow(), hold.held());
+      return !sleeping() && !document.querySelector('[data-desk-tab]:not([data-desk-tab="Home"])') && wallMayReload(viewNow.current, patNow(), timersNow(), hold.held());
     },
     reloadedFor: readReloadedFor,
     now: Date.now,
@@ -381,7 +387,7 @@ function WallStage() {
         {/* What Pat just added by voice, with Undo (lane H, H3): read with the panel the moment her turn ends. Its z-index
             (108) sets it over Pat (50) and under the timers' cards (110, 120), so it mounts here and the timers' layer stays last. */}
         <VoiceUndoLayer panel={panel} reload={reload} />
-        {memories && framing && <PhotoFrame {...memories} now={now} weather={panel?.blocks.map?.weather} onClose={closeMemories} />}
+        {memories && framing && <PhotoFrame {...memories} events={panel?.blocks.skylight?.rows.Calendar} now={now} weather={panel?.blocks.map?.weather} onClose={closeMemories} />}
         {memories && !framing && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
         <PatLayer />
         <TimersLayer home={view === 'home'} />

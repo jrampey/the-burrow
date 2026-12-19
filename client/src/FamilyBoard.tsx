@@ -1,3 +1,4 @@
+import {tasksForDay} from './today-plan.ts';
 import {Glyph} from './Glyph.tsx';
 import {useRef,useState,type CSSProperties} from 'react';
 import type {SkyData} from './api.ts';
@@ -64,9 +65,10 @@ export function FamilyBoard({data,tab,lists=false}:{lists?:boolean;data:SkyData;
   const balances=new Map(data.rows.Rewards.filter(r=>r.balance!=null).map(r=>[r.person,r.balance]));
   const groups=new Map<string,Row[]>();
   const pool='Up for Grabs';
-  const master=data.rows[tab].filter(r=>r.balance==null);
+  const available=data.rows[tab].filter(r=>r.balance==null && (reward||!r.done||!r.date||r.date>=data.date!));
+  const visible=(all:Row[])=>reward?(hide?all.filter(r=>!r.done):all):week?all:tasksForDay(all,day,data.date!);
   if(!reward)groups.set(pool,[]);
-  for(const row of master){
+  for(const row of available){
     const key=(!reward && (row.pool||!row.person))?pool:row.person||'Family';
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key)!.push(row);
@@ -90,12 +92,12 @@ export function FamilyBoard({data,tab,lists=false}:{lists?:boolean;data:SkyData;
         <button type="button" aria-label="Next person" onClick={()=>scroll(1)}><Glyph name="right"/></button>
       </div>}
     </div>
-    {split?<TaskLists key={week?"week":day} rows={master.filter(r=>week||r.date===day||(!offset&&(!r.date||r.date<day)))}/>:<div className="fb-track" ref={scroller} key={week?'week':day}>
+    {split?<TaskLists key={week?"week":day} rows={visible(available)}/>:<div className="fb-track" ref={scroller} key={week?'week':day}>
       {[...groups].map(([key,all])=>{
         const first=key===pool?{} as Row:all[0];
         const name=first.owner||key===pool&&pool||'Family';
         const balance=balances.get(first.person);
-        const rows=all.filter(r=>reward?(!hide||!r.done):week||r.date===day||(!offset&&(!r.date||r.date<day)));
+        const rows=visible(all);
         const dates=[...new Set(rows.map(r=>r.date||data.date!))].sort();
         const tile=(r:Row,i:number)=><Tile key={i} row={r} reward={reward} balance={balance}/>;
         return <section key={key} className="fb-person" style={{'--person':first.colors?.[0]||'var(--accent-2)'} as CSSProperties}>

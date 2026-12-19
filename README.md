@@ -1,5 +1,33 @@
 # Family Hub
 
+## Recover a household
+
+Git stores the software. To recover accounts, settings, local content and integration sessions, keep an encrypted Docker volume snapshot and its matching key. Save the archive off the computer and the key separately in a password manager. Anyone with both can read the entire volume, including any old credentials. Never commit either file.
+
+### Take a snapshot
+
+With Node.js and Docker installed, run this from the repository root. Replace CONTAINER with the running dashboard name from `docker ps`. Use new filenames each time and existing parent directories. The dashboard briefly stops and restarts for a consistent snapshot. This in-memory tool is designed for small household volumes under 512 MiB compressed.
+
+```sh
+node tools/recovery.mjs backup ../home.fhbackup ../home.fhkey CONTAINER
+git rev-parse HEAD
+```
+
+Record the commit alongside the backup. Repeat after important changes. External photos, browser preferences, host configuration, model downloads and external services are outside the volume. Provider sessions can expire.
+
+### Restore on a replacement computer
+
+Install Docker with Compose and Node.js. Clone the repository, check out the recorded commit and place both recovery files one directory above the repository. From the repository root run these commands in order **before starting the app**. Stop if any command fails. Restore requires a new or empty volume.
+
+```sh
+docker compose -p the-burrow build burrow
+node tools/recovery.mjs restore ../home.fhbackup ../home.fhkey the-burrow_burrow-data the-burrow-burrow
+docker compose -p the-burrow --profile reading up -d --build
+docker compose -p the-burrow exec -T recap-ai ollama pull qwen2.5:1.5b
+```
+
+Open the [dashboard](http://localhost:7780/panel), sign in with the existing account and check integrations in Settings. Reconnect any expired sessions. Remove temporary copies of the key after verifying recovery.
+
 ## Fresh Docker installation
 
 Clone the repository and run these commands from its root.

@@ -1,4 +1,4 @@
-import {household} from './household.ts';
+import {household,displaySchedule} from './household.ts';
 import { skySource, skyBlocks, skyEnabled, skyImage } from './skylight.ts';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { ankiMark } from './modules/scriptorium/anki-state.ts';
@@ -391,6 +391,9 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const start=Number(range[1]),end=Math.min(bytes.byteLength-1,Number(range[2]||bytes.byteLength-1));
     if(start>end)return new Response(null,{status:416,headers:{'content-range':'bytes */'+bytes.byteLength}});
     return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,'content-range':'bytes '+start+'-'+end+'/'+bytes.byteLength}});
+  }
+  if (path === '/api/panel/display' && req.method === 'GET') {
+    return json({...displaySchedule(),zone:houseTimeZone()},{headers:{'Cache-Control':'no-store'}});
   }
   if (path === '/api/panel' && req.method === 'GET') {
     const today = new Date();
